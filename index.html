@@ -2516,14 +2516,14 @@ function chLogin(body,otp){const err=h('div',{class:'chErr'},CH.err);CH.err='';
   const pane=h('div',{class:'chPane'});
   if(!otp){const em=h('input',{type:'email',placeholder:'you@example.com',autocomplete:'email',inputmode:'email',dir:'ltr',value:CH.email});
     const go=async()=>{const v=em.value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){err.textContent='اكتبي إيميل صحيح';return}btn.disabled=true;err.textContent='';
-      try{const {error}=await CH.sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true}});if(error)throw error;CH.email=v;CH.view='otp';chDraw()}catch(e){err.textContent=chErrMsg(e);btn.disabled=false}};
+      try{const {error}=await CH.sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;CH.email=v;CH.view='otp';chDraw()}catch(e){err.textContent=chErrMsg(e);btn.disabled=false}};
     const btn=h('button',{class:'chBtn',onclick:go},'إرسال الرمز');em.onkeydown=e=>{if(e.key==='Enter')go()};
     pane.append(h('h3',null,'أهلاً فيك عند BTP 💗'),h('p',{class:'hint'},'سجّلي دخولك بالإيميل لنحفظ محادثتك وطلباتك وتقدري ترجعي لها بأي وقت. بنرسللك رمز تأكيد، بدون كلمة سر.'),h('label',null,'الإيميل',em),err,btn)}
   else{const code=h('input',{type:'text',inputmode:'numeric',autocomplete:'one-time-code',placeholder:'الرمز',maxlength:10,dir:'ltr'});
     const go=async()=>{const t=code.value.replace(/\D/g,'');if(t.length<6){err.textContent='اكتبي الرمز اللي وصلك على الإيميل';return}btn.disabled=true;err.textContent='';
       try{const {data,error}=await CH.sb.auth.verifyOtp({email:CH.email,token:t,type:'email'});if(error)throw error;CH.user=data.user;await chLoadAll();CH.view=CH.cust?'':'profile';chDraw()}catch(e){err.textContent=chErrMsg(e);btn.disabled=false}};
     const btn=h('button',{class:'chBtn',onclick:go},'تأكيد');code.onkeydown=e=>{if(e.key==='Enter')go()};
-    pane.append(h('h3',null,'اكتبي الرمز'),h('p',{class:'hint'},'أرسلنا رمز لـ '+CH.email+' (شوفي الرسائل غير المهمة كمان).'),code,err,btn,h('button',{class:'chBtn ghost',onclick:()=>{CH.view='login';chDraw()}},'تغيير الإيميل'))}
+    pane.append(h('h3',null,'اكتبي الرمز'),h('p',{class:'hint'},'أرسلنا رسالة لـ '+CH.email+'. اكتبي الرمز اللي فيها، أو اضغطي الرابط الموجود بالرسالة (شوفي الرسائل غير المهمة كمان).'),code,err,btn,h('button',{class:'chBtn ghost',onclick:()=>{CH.view='login';chDraw()}},'تغيير الإيميل'))}
   body.appendChild(pane)}
 function chProfile(body){const err=h('div',{class:'chErr'});const n=h('input',{type:'text',placeholder:'اسمك',autocomplete:'name',maxlength:80,value:(CH.cust&&CH.cust.name)||''});const ph=h('input',{type:'tel',placeholder:'رقم التلفون (اختياري)',autocomplete:'tel',dir:'ltr',value:(CH.cust&&CH.cust.phone)||''});
   const go=async()=>{if(n.value.trim().length<2){err.textContent='اكتبي اسمك';return}btn.disabled=true;
@@ -3718,14 +3718,14 @@ function chLogin(body,otp){const err=h('div',{class:'chErr'},CH.err);CH.err='';
   const pane=h('div',{class:'chPane'});
   if(!otp){const em=h('input',{type:'email',placeholder:'you@example.com',autocomplete:'email',inputmode:'email',dir:'ltr',value:CH.email});
     const go=async()=>{const v=em.value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){err.textContent='اكتبي إيميل صحيح';return}btn.disabled=true;err.textContent='';
-      try{const {error}=await CH.sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true}});if(error)throw error;CH.email=v;CH.view='otp';chDraw()}catch(e){err.textContent=chErrMsg(e);btn.disabled=false}};
+      try{const {error}=await CH.sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;CH.email=v;CH.view='otp';chDraw()}catch(e){err.textContent=chErrMsg(e);btn.disabled=false}};
     const btn=h('button',{class:'chBtn',onclick:go},'إرسال الرمز');em.onkeydown=e=>{if(e.key==='Enter')go()};
     pane.append(h('h3',null,'أهلاً فيك عند BTP 💗'),h('p',{class:'hint'},'سجّلي دخولك بالإيميل لنحفظ محادثتك وطلباتك وتقدري ترجعي لها بأي وقت. بنرسللك رمز تأكيد، بدون كلمة سر.'),h('label',null,'الإيميل',em),err,btn)}
   else{const code=h('input',{type:'text',inputmode:'numeric',autocomplete:'one-time-code',placeholder:'الرمز',maxlength:10,dir:'ltr'});
     const go=async()=>{const t=code.value.replace(/\D/g,'');if(t.length<6){err.textContent='اكتبي الرمز اللي وصلك على الإيميل';return}btn.disabled=true;err.textContent='';
       try{const {data,error}=await CH.sb.auth.verifyOtp({email:CH.email,token:t,type:'email'});if(error)throw error;CH.user=data.user;await chLoadAll();CH.view=CH.cust?'':'profile';chDraw()}catch(e){err.textContent=chErrMsg(e);btn.disabled=false}};
     const btn=h('button',{class:'chBtn',onclick:go},'تأكيد');code.onkeydown=e=>{if(e.key==='Enter')go()};
-    pane.append(h('h3',null,'اكتبي الرمز'),h('p',{class:'hint'},'أرسلنا رمز لـ '+CH.email+' (شوفي الرسائل غير المهمة كمان).'),code,err,btn,h('button',{class:'chBtn ghost',onclick:()=>{CH.view='login';chDraw()}},'تغيير الإيميل'))}
+    pane.append(h('h3',null,'اكتبي الرمز'),h('p',{class:'hint'},'أرسلنا رسالة لـ '+CH.email+'. اكتبي الرمز اللي فيها، أو اضغطي الرابط الموجود بالرسالة (شوفي الرسائل غير المهمة كمان).'),code,err,btn,h('button',{class:'chBtn ghost',onclick:()=>{CH.view='login';chDraw()}},'تغيير الإيميل'))}
   body.appendChild(pane)}
 function chProfile(body){const err=h('div',{class:'chErr'});const n=h('input',{type:'text',placeholder:'اسمك',autocomplete:'name',maxlength:80,value:(CH.cust&&CH.cust.name)||''});const ph=h('input',{type:'tel',placeholder:'رقم التلفون (اختياري)',autocomplete:'tel',dir:'ltr',value:(CH.cust&&CH.cust.phone)||''});
   const go=async()=>{if(n.value.trim().length<2){err.textContent='اكتبي اسمك';return}btn.disabled=true;
