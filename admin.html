@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>BTP — لوحة الإدارة</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff3fa4;--soft:#ffe3f1;--bg:#fff4f9;--plum:#2b0a20;--ink:#3a1230;--card:#fff;--line:#ffe3f1;--body:'Baloo Bhaijaan 2','Segoe UI',Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1d0716;--soft:#3b1030;--card:#2b0a20;--ink:#ffe3f1;--line:#3b1030}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+#app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(160deg,#5a1546,#2b0a20);color:#fff;flex-wrap:wrap}
+.top b{font:800 20px var(--body);letter-spacing:.12em}
+.top .sp{flex:1}
+.top button{background:#ffffff22;border:0;color:#fff;border-radius:999px;padding:7px 14px;font:700 13px var(--body);cursor:pointer}
+.top button.on{background:var(--pink)}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1;min-width:90px;background:none;border:0;padding:12px 8px;font:700 14px var(--body);color:var(--ink);cursor:pointer;border-bottom:3px solid transparent;position:relative}
+.tabs button.on{color:var(--pink);border-bottom-color:var(--pink)}
+.tabs i{background:var(--pink);color:#fff;border-radius:999px;font-style:normal;font-size:11px;padding:1px 7px;margin-inline-start:6px}
+main{flex:1;min-height:0;display:flex}
+.pane{flex:1;min-width:0;display:none;overflow:hidden}
+.pane.on{display:flex}
+.list{width:340px;max-width:100%;border-inline-end:1px solid var(--line);overflow-y:auto;background:var(--card);flex-shrink:0}
+.row{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.row:hover,.row.sel{background:var(--soft)}
+.row .av{width:40px;height:40px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:14px}
+.row .tx small{display:block;opacity:.7;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .mt{text-align:end;font-size:11px;opacity:.8}
+.bdg{background:var(--pink);color:#fff;border-radius:999px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;padding:0 6px;margin-top:4px}
+.thread{flex:1;min-width:0;display:flex;flex-direction:column}
+.thHead{padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.thHead .back{display:none;background:var(--soft);border:0;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink);font-weight:700}
+.thHead .inf{flex:1;min-width:0}
+.thHead .inf small{display:block;opacity:.75;font-size:12px}
+.thHead button.det{background:var(--soft);border:0;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink);font-weight:700}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px;font:500 14px/1.6 var(--body);white-space:pre-wrap;word-break:break-word}
+.m.cu{align-self:flex-end;background:var(--soft);color:var(--ink);border-end-end-radius:4px}
+.m.ad{align-self:flex-start;background:var(--pink);color:#fff;border-end-start-radius:4px}
+.m.sy{align-self:center;border:1px dashed var(--pink);font-size:13px;text-align:center}
+.m time{display:block;font-size:10px;opacity:.7;margin-top:3px}
+.prod{display:flex;gap:8px;align-items:center;background:#fff;color:var(--ink);border-radius:12px;padding:6px;margin-bottom:6px;font-size:12px}
+.prod img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+.prod b{display:block;font-size:13px}
+.comp{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+.comp textarea{flex:1;border:2px solid var(--soft);background:var(--bg);color:var(--ink);border-radius:18px;padding:10px 14px;font:600 14px var(--body);resize:none;height:44px;max-height:120px}
+.comp textarea:focus,.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--pink);outline:none}
+.btn{border:0;background:var(--pink);color:#fff;border-radius:999px;padding:9px 18px;font:800 14px var(--body);cursor:pointer}
+.btn.gh{background:transparent;border:2px solid var(--pink);color:var(--pink)}
+.btn.rd{background:#e33}
+.btn:disabled{opacity:.5}
+.side{width:340px;max-width:100%;border-inline-start:1px solid var(--line);background:var(--card);overflow-y:auto;padding:12px;display:none;flex-direction:column;gap:10px;flex-shrink:0}
+.side.on{display:flex}
+.card{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:6px;font-size:13px}
+.card .oh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .oh b{direction:ltr;font-size:15px}
+.st{border-radius:999px;padding:3px 12px;font-weight:800;font-size:12px;background:var(--soft);color:var(--ink)}
+.st.accepted,.st.preparing,.st.shipped,.st.delivered{background:var(--pink);color:#fff}
+.st.rejected,.st.cancelled{background:#e33;color:#fff}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.f input,.f select,.f textarea{width:100%;border:2px solid var(--soft);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;font:600 13px var(--body)}
+.f{display:flex;flex-direction:column;gap:6px}
+.scroll{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--soft);background:var(--soft);color:var(--ink);border-radius:999px;padding:5px 14px;font:700 13px var(--body);cursor:pointer}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.empty{opacity:.7;text-align:center;padding:30px 10px}
+.toast{position:fixed;top:14px;left:50%;translate:-50% -140px;background:var(--pink);color:#fff;padding:10px 22px;border-radius:999px;font-weight:800;transition:translate .35s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{translate:-50% 0}
+.login{margin:auto;max-width:380px;padding:24px;display:flex;flex-direction:column;gap:12px;width:100%}
+.login h1{font:800 26px var(--body)}
+.login p{opacity:.8;font-size:14px;line-height:1.7}
+.login input{border:2px solid var(--soft);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font:600 15px var(--body);direction:ltr;text-align:center}
+.err{color:#e33;font-weight:700;font-size:13px;min-height:1em}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffffff66;margin-inline-end:6px}
+.dot.on{background:var(--pink);box-shadow:0 0 0 3px #ff3fa455}
+code{direction:ltr;display:inline-block;background:var(--soft);padding:2px 8px;border-radius:8px;font-size:12px;word-break:break-all}
+@media (max-width:860px){
+ .list{width:100%;border:0}
+ .pane.conv .thread{display:none}.pane.conv.open .list{display:none}.pane.conv.open .thread{display:flex}
+ .thHead .back{display:block}
+ .side{position:fixed;inset:auto 0 0 0;width:100%;max-height:70vh;z-index:20;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px #0005}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="config.js" onerror="void 0"></script>
+<script>
+const $=s=>document.querySelector(s);
+function h(t,a){const e=document.createElement(t);if(a)for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='value')e.value=v;else if(k.slice(0,2)==='on')e[k]=v;else e.setAttribute(k,v===true?'':v)}
+  for(let i=2;i<arguments.length;i++){const c=arguments[i];(Array.isArray(c)?c:[c]).forEach(x=>{if(x==null||x===false)return;e.append(x.nodeType?x:document.createTextNode(String(x)))})}return e}
+const ST={pending:'قيد المراجعة',accepted:'مقبول',rejected:'مرفوض',preparing:'قيد التجهيز',shipped:'في الطريق',delivered:'تم التسليم',cancelled:'ملغي'};
+const money=v=>(+v||0).toFixed(2)+' د.أ';
+const fmt=iso=>{const d=new Date(iso),n=new Date(),t=d.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?t:d.toLocaleDateString('ar',{day:'numeric',month:'short'})+' '+t};
+let toastT;function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),2600)}
+const A={sb:null,user:null,role:null,custs:{},convs:[],orders:[],msgs:{},sel:null,tab:'conv',filter:'all',email:'',showSide:false,store:{online:false},hb:null,soundOn:true,q:''};
+const cfg=()=>{if(window.BTP_CHAT&&window.BTP_CHAT.url)return window.BTP_CHAT;try{return JSON.parse(localStorage.getItem('btp-admin-cfg')||'null')}catch(e){return null}};
+function err(e){const m=String((e&&e.message)||e);if(/rate limit/i.test(m))return 'انتظري قليلاً قبل طلب رمز جديد';if(/invalid|expired/i.test(m))return 'الرمز غير صحيح أو منتهي';if(/permission|rls|forbidden/i.test(m))return 'ما عندك صلاحية لهذا الإجراء';return m||'صار خطأ'}
+// ---------- boot
+async function boot(){const c=cfg();if(!c)return setup();
+  await new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)}).catch(()=>{});
+  if(!window.supabase)return screen(h('div',{class:'login'},h('h1',null,'تعذّر التحميل'),h('p',null,'تأكدي من الإنترنت وأعيدي تحميل الصفحة.')));
+  A.sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'btp-admin-auth'}});
+  A.sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')location.reload()});
+  const {data}=await A.sb.auth.getSession();if(!data.session)return login();A.user=data.session.user;await enter()}
+function screen(n){const a=$('#app');a.innerHTML='';a.appendChild(n)}
+function setup(){const u=h('input',{type:'url',placeholder:'https://xxxx.supabase.co'}),k=h('input',{type:'text',placeholder:'anon public key'});
+  screen(h('div',{class:'login'},h('h1',null,'إعداد لوحة الإدارة'),h('p',null,'الصقي رابط مشروع Supabase والمفتاح العام (anon). بتنحفظ على هذا الجهاز فقط.'),u,k,h('button',{class:'btn',onclick:()=>{if(!/^https:\/\/.+\.supabase\.co$/.test(u.value.trim())||k.value.trim().length<20)return toast('تأكدي من الرابط والمفتاح');localStorage.setItem('btp-admin-cfg',JSON.stringify({url:u.value.trim().replace(/\/+$/,''),key:k.value.trim()}));location.reload()}},'حفظ'))) }
+function login(otp){const e=h('div',{class:'err'});
+  if(!otp){const em=h('input',{type:'email',placeholder:'admin@example.com',value:A.email,autocomplete:'email'});
+    const go=async()=>{e.textContent='';try{const {error}=await A.sb.auth.signInWithOtp({email:em.value.trim(),options:{shouldCreateUser:true}});if(error)throw error;A.email=em.value.trim();login(true)}catch(x){e.textContent=err(x)}};em.onkeydown=ev=>{if(ev.key==='Enter')go()};
+    screen(h('div',{class:'login'},h('h1',null,'BTP — لوحة الإدارة'),h('p',null,'سجّلي دخولك بإيميل المتجر. بنرسل رمز تأكيد.'),em,e,h('button',{class:'btn',onclick:go},'إرسال الرمز')))}
+  else{const c=h('input',{type:'text',inputmode:'numeric',placeholder:'الرمز',maxlength:10,autocomplete:'one-time-code'});
+    const go=async()=>{e.textContent='';try{const {data,error}=await A.sb.auth.verifyOtp({email:A.email,token:c.value.replace(/\D/g,''),type:'email'});if(error)throw error;A.user=data.user;await enter()}catch(x){e.textContent=err(x)}};c.onkeydown=ev=>{if(ev.key==='Enter')go()};
+    screen(h('div',{class:'login'},h('h1',null,'اكتبي الرمز'),h('p',null,'أرسلنا الرمز إلى '+A.email),c,e,h('button',{class:'btn',onclick:go},'دخول'),h('button',{class:'btn gh',onclick:()=>login(false)},'رجوع')))}}
+async function enter(){const {data}=await A.sb.from('admins').select('role').eq('user_id',A.user.id).maybeSingle();
+  if(!data){const msg=h('div',{class:'err'});return screen(h('div',{class:'login'},h('h1',null,'ما عندك صلاحية'),h('p',null,'هذا الحساب مش مضاف كمدير. إذا هذه أول مرة تجهّزي فيها المتجر، اضغطي الزر لتصيري المالكة. وإلا أعطي معرّف حسابك للمالكة:'),h('code',null,A.user.id),
+    h('button',{class:'btn',onclick:async()=>{const {data:ok,error}=await A.sb.rpc('claim_owner');if(error)return msg.textContent=err(error);if(ok)location.reload();else msg.textContent='فيه مالكة مسجّلة مسبقاً'}},'أنا مالكة المتجر'),msg,h('button',{class:'btn gh',onclick:()=>A.sb.auth.signOut()},'تسجيل خروج')))}
+  A.role=data.role;await loadAll();subscribe();shell();startHB()}
+// ---------- data
+async function loadAll(){const sb=A.sb;
+  const [c,v,o,s]=await Promise.all([sb.from('customers').select('*'),sb.from('conversations').select('*').order('last_message_at',{ascending:false}),sb.from('orders').select('*').order('created_at',{ascending:false}).limit(500),sb.from('store_status').select('*').eq('id',1).maybeSingle()]);
+  (c.data||[]).forEach(x=>A.custs[x.id]=x);A.convs=v.data||[];A.orders=o.data||[];A.store=s.data||{online:false}}
+async function loadMsgs(id){const {data}=await A.sb.from('messages').select('*').eq('conversation_id',id).order('created_at',{ascending:true}).limit(500);A.msgs[id]=data||[]}
+function subscribe(){A.sb.channel('admin')
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{const m=p.new;if(A.msgs[m.conversation_id]&&!A.msgs[m.conversation_id].some(x=>x.id===m.id))A.msgs[m.conversation_id].push(m);
+    if(m.sender_role==='customer'){const c=A.convs.find(x=>x.id===m.conversation_id);const nm=c&&A.custs[c.customer_id]?A.custs[c.customer_id].name:'زبون';
+      if(A.sel===m.conversation_id&&A.tab==='conv'&&!document.hidden){A.sb.rpc('mark_read',{p_conv:m.conversation_id})}else notify('رسالة جديدة من '+nm,m.body.slice(0,80))}
+    if(A.sel===m.conversation_id)drawThread();})
+  .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},async p=>{const c=p.new;if(!c||!c.id)return;if(!A.custs[c.customer_id]){const {data}=await A.sb.from('customers').select('*').eq('id',c.customer_id).maybeSingle();if(data)A.custs[data.id]=data}
+    const i=A.convs.findIndex(x=>x.id===c.id);if(i>=0)A.convs[i]=c;else A.convs.unshift(c);if(A.sel===c.id&&!document.hidden&&c.unread_admin>0)A.sb.rpc('mark_read',{p_conv:c.id});A.convs.sort((a,b)=>b.last_message_at.localeCompare(a.last_message_at));draw()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'orders'},p=>{const o=p.new;if(!o||!o.id)return;const i=A.orders.findIndex(x=>x.id===o.id);if(i>=0)A.orders[i]=o;else{A.orders.unshift(o);notify('طلب جديد '+o.order_no,o.name+' — '+money(o.total))}draw()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'customers'},p=>{if(p.new&&p.new.id){A.custs[p.new.id]=p.new;draw()}})
+  .subscribe()}
+// ---------- notifications
+let unreadTitle=0;
+function beep(){if(!A.soundOn)return;try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.4);o.start();o.stop(c.currentTime+.4)}catch(e){}}
+function notify(t,b){toast('🔔 '+t);beep();try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('BTP — '+t,{body:b})}catch(e){}if(document.hidden){unreadTitle++;document.title='('+unreadTitle+') BTP — لوحة الإدارة'}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){unreadTitle=0;document.title='BTP — لوحة الإدارة'}});
+// ---------- heartbeat / store online
+function startHB(){clearInterval(A.hb);if(A.store&&A.store.online)A.hb=setInterval(()=>A.sb.rpc('store_heartbeat',{p_online:true}),60000)}
+async function setOnline(on){const {error}=await A.sb.rpc('store_heartbeat',{p_online:on});if(error)return toast(err(error));A.store.online=on;startHB();draw();toast(on?'أنتِ متصلة الآن، الزبائن بيشوفوا "متصل"':'تم الإيقاف، الزبائن بيشوفوا "غير متصل"')}
+window.addEventListener('beforeunload',()=>{});
+// ---------- UI
+function shell(){const a=$('#app');a.innerHTML='';
+  a.append(h('div',{class:'top',id:'top'}),h('div',{class:'tabs',id:'tabs'}),h('main',{id:'main'}));draw()}
+function draw(){if(!$('#top'))return;
+  const un=A.convs.reduce((s,c)=>s+(c.unread_admin||0),0),pend=A.orders.filter(o=>o.status==='pending').length;
+  const t=$('#top');t.innerHTML='';t.append(...[h('b',null,'BTP'),h('span',{style:'font-size:12px;opacity:.85'},A.role==='owner'?'المالكة':'فريق'),h('span',{class:'sp'}),
+    h('button',{class:A.store.online?'on':'',onclick:()=>setOnline(!A.store.online)},h('span',{class:'dot'+(A.store.online?' on':'')}),A.store.online?'متصلة':'غير متصلة'),
+    ('Notification' in window&&Notification.permission==='default')?h('button',{onclick:()=>Notification.requestPermission().then(draw)},'🔔 تفعيل الإشعارات'):null,
+    h('button',{onclick:()=>{A.soundOn=!A.soundOn;toast(A.soundOn?'الصوت شغّال':'الصوت مكتوم');}},'🔊'),h('button',{onclick:()=>A.sb.auth.signOut()},'خروج')].filter(Boolean));
+  const tb=$('#tabs');tb.innerHTML='';[['conv','المحادثات',un],['orders','الطلبات',pend],['cust','العملاء',0],['set','الإعدادات',0]].forEach(([k,l,n])=>tb.appendChild(h('button',{class:A.tab===k?'on':'',onclick:()=>{A.tab=k;draw()}},l,n?h('i',null,n):null)));
+  const m=$('#main');m.innerHTML='';
+  if(A.tab==='conv')convPane(m);else if(A.tab==='orders')ordersPane(m);else if(A.tab==='cust')custPane(m);else setPane(m)}
+const cname=id=>(A.custs[id]||{}).name||'زبون';
+// ----- conversations
+function convPane(m){const list=h('div',{class:'list'});
+  if(!A.convs.length)list.appendChild(h('div',{class:'empty'},'ما في محادثات بعد.'));
+  A.convs.forEach(c=>{const cu=A.custs[c.customer_id]||{};list.appendChild(h('div',{class:'row'+(A.sel===c.id?' sel':''),onclick:()=>openConv(c.id)},h('div',{class:'av'},(cu.name||'?').slice(0,1)),h('div',{class:'tx'},h('b',null,cu.name||'زبون'),h('small',null,c.last_preview||'')),h('div',{class:'mt'},fmt(c.last_message_at),c.unread_admin>0?h('div',{class:'bdg'},c.unread_admin):null)))});
+  const th=h('div',{class:'thread',id:'thread'});const pane=h('section',{class:'pane on conv'+(A.sel?' open':'')},list,th,h('aside',{class:'side'+(A.showSide&&A.sel?' on':''),id:'side'}));m.appendChild(pane);drawThread()}
+async function openConv(id){A.sel=id;A.showSide=false;if(!A.msgs[id])await loadMsgs(id);const c=A.convs.find(x=>x.id===id);if(c&&c.unread_admin>0){c.unread_admin=0;A.sb.rpc('mark_read',{p_conv:id})}draw();const b=$('#msgs');if(b)b.scrollTop=b.scrollHeight}
+function drawThread(){const th=$('#thread');if(!th)return;th.innerHTML='';
+  if(!A.sel){th.appendChild(h('div',{class:'empty',style:'margin:auto'},'اختاري محادثة'));return}
+  const c=A.convs.find(x=>x.id===A.sel);if(!c)return;const cu=A.custs[c.customer_id]||{};
+  th.appendChild(h('div',{class:'thHead'},h('button',{class:'back',onclick:()=>{A.sel=null;draw()}},'→ رجوع'),h('div',{class:'inf'},h('b',null,cu.name||'زبون'),h('small',null,[cu.email,cu.phone].filter(Boolean).join(' · '))),h('button',{class:'det',onclick:()=>{A.showSide=!A.showSide;draw()}},'الطلبات والتفاصيل')));
+  const box=h('div',{id:'msgs'});const atEnd=true;(A.msgs[A.sel]||[]).forEach(mm=>{const cls=mm.sender_role==='customer'?'cu':mm.sender_role==='admin'?'ad':'sy';
+    box.appendChild(h('div',{class:'m '+cls},mm.product?h('div',{class:'prod'},mm.product.img?h('img',{src:mm.product.img,alt:''}):null,h('div',null,h('b',null,mm.product.n),[mm.product.variant,mm.product.price?money(mm.product.price):''].filter(Boolean).join(' · '))):null,mm.body,cls!=='sy'?h('time',null,fmt(mm.created_at)):null))});
+  const ta=h('textarea',{placeholder:'اكتبي ردك...',maxlength:2000,rows:1});const send=async()=>{const t=ta.value.trim();if(!t)return;btn.disabled=true;
+    const {data,error}=await A.sb.from('messages').insert({conversation_id:A.sel,sender_id:A.user.id,sender_role:'admin',body:t}).select().single();btn.disabled=false;if(error)return toast(err(error));ta.value='';if(!A.msgs[A.sel].some(x=>x.id===data.id))A.msgs[A.sel].push(data);drawThread()};
+  const btn=h('button',{class:'btn',onclick:send},'إرسال');ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+  th.append(box,h('div',{class:'comp'},ta,btn));box.scrollTop=box.scrollHeight;
+  const sd=$('#side');if(sd){sd.innerHTML='';sd.classList.toggle('on',A.showSide);sd.append(h('b',null,'بيانات الزبون'),h('div',{class:'card'},h('div',null,'الاسم: '+(cu.name||'')),h('div',null,'الإيميل: '+(cu.email||'—')),h('div',null,'التلفون: '+(cu.phone||'—')),h('div',null,'منذ: '+(cu.created_at?new Date(cu.created_at).toLocaleDateString('ar'):''))),h('b',null,'طلباته'));
+    const os=A.orders.filter(o=>o.customer_id===c.customer_id);if(!os.length)sd.appendChild(h('div',{class:'empty'},'ما في طلبات'));os.forEach(o=>sd.appendChild(orderCard(o,true)))}
+  if(!th.dataset.x)th.dataset.x=1}
+// ----- orders
+function orderCard(o,compact){const note=h('input',{type:'text',placeholder:'ملاحظة للزبون (اختياري)',value:o.admin_note||'',maxlength:500});
+  const upd=async st=>{const {error}=await A.sb.from('orders').update({status:st,admin_note:note.value.trim()||null}).eq('id',o.id);if(error)return toast(err(error));toast('تم تحديث الطلب '+o.order_no)};
+  const sel=h('select',{onchange:()=>upd(sel.value)},...Object.keys(ST).map(k=>h('option',{value:k,selected:k===o.status},ST[k])));
+  return h('div',{class:'card'},h('div',{class:'oh'},h('b',null,o.order_no),h('span',{class:'st '+o.status},ST[o.status])),
+    compact?null:h('div',null,'👤 '+o.name+' · '+o.phone),
+    ...(o.items||[]).map(d=>h('div',{class:'prod',style:'background:var(--soft)'},d.img?h('img',{src:d.img,alt:''}):null,h('div',null,h('b',null,d.n+' × '+d.qty),[d.variant,money(d.price)].filter(Boolean).join(' · ')))),
+    h('div',null,'📍 '+o.address),o.delivery_pref?h('div',null,'🚚 '+o.delivery_pref):null,o.notes?h('div',null,'📝 '+o.notes):null,
+    h('div',null,h('b',null,'الإجمالي: '+money(o.total)),' (توصيل '+money(o.delivery_fee)+') · '+fmt(o.created_at)),
+    h('div',{class:'f'},note,h('div',{class:'acts'},
+      o.status==='pending'?[h('button',{class:'btn',onclick:()=>upd('accepted')},'✓ قبول'),h('button',{class:'btn rd',onclick:()=>upd('rejected')},'✕ رفض')]:null,sel)))}
+function ordersPane(m){const chips=h('div',{class:'chips'},...['all',...Object.keys(ST)].map(k=>h('button',{class:'chip'+(A.filter===k?' on':''),onclick:()=>{A.filter=k;draw()}},k==='all'?'الكل ('+A.orders.length+')':ST[k]+' ('+A.orders.filter(o=>o.status===k).length+')')));
+  const os=A.orders.filter(o=>A.filter==='all'||o.status===A.filter);
+  m.appendChild(h('section',{class:'pane on'},h('div',{class:'scroll'},chips,os.length?os.map(o=>orderCard(o,false)):h('div',{class:'empty'},'ما في طلبات'),))) }
+// ----- customers
+function custPane(m){const q=h('input',{type:'search',placeholder:'بحث بالاسم أو الإيميل أو التلفون',value:A.q,oninput:()=>{A.q=q.value;redrawCust()}});const box=h('div',{style:'display:flex;flex-direction:column;gap:10px'});
+  function redrawCust(){box.innerHTML='';const s=A.q.trim().toLowerCase();const cs=Object.values(A.custs).filter(c=>!s||[c.name,c.email,c.phone].some(x=>(x||'').toLowerCase().includes(s)));
+    if(!cs.length)box.appendChild(h('div',{class:'empty'},'ما في عملاء'));
+    cs.forEach(c=>{const os=A.orders.filter(o=>o.customer_id===c.id),spent=os.filter(o=>!['rejected','cancelled'].includes(o.status)).reduce((a,o)=>a+ +o.total,0),cv=A.convs.find(x=>x.customer_id===c.id);
+      box.appendChild(h('div',{class:'card'},h('div',{class:'oh'},h('b',{style:'direction:rtl'},c.name),cv?h('button',{class:'btn gh',onclick:()=>{A.tab='conv';openConv(cv.id)}},'فتح المحادثة'):null),h('div',null,[c.email,c.phone].filter(Boolean).join(' · ')),h('div',null,'الطلبات: '+os.length+' · إجمالي المشتريات: '+money(spent)),...os.slice(0,5).map(o=>h('div',{style:'opacity:.85'},o.order_no+' — '+ST[o.status]+' — '+money(o.total)))))})}
+  redrawCust();m.appendChild(h('section',{class:'pane on'},h('div',{class:'scroll f'},q,box)))}
+// ----- settings / backup / admins
+function dl(name,text,type){const b=new Blob([text],{type});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function backup(){toast('جاري تجهيز النسخة...');const sb=A.sb,all=async(t,o)=>{let out=[],from=0;for(;;){const {data,error}=await sb.from(t).select('*').order(o,{ascending:true}).range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out};
+  try{const data={exported_at:new Date().toISOString(),customers:await all('customers','created_at'),conversations:await all('conversations','created_at'),messages:await all('messages','id'),orders:await all('orders','created_at')};
+    dl('btp-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data),'application/json');toast('تم تنزيل النسخة الاحتياطية')}catch(e){toast(err(e))}}
+function csvOrders(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['رقم الطلب','التاريخ','الاسم','التلفون','المنتجات','العنوان','التوصيل','الإجمالي','الحالة']].concat(A.orders.map(o=>[o.order_no,o.created_at,o.name,o.phone,(o.items||[]).map(d=>d.n+' x'+d.qty+(d.variant?' ('+d.variant+')':'')).join(' | '),o.address,o.delivery_pref,o.total,ST[o.status]]));
+  dl('btp-orders.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv;charset=utf-8')}
+async function setPane(m){const pane=h('section',{class:'pane on'});const sc=h('div',{class:'scroll'});pane.appendChild(sc);m.appendChild(pane);
+  sc.append(h('div',{class:'card'},h('b',null,'حالة المتجر'),h('div',null,'اضغطي "متصلة" من الأعلى ليشوف الزبائن أنك متواجدة. الحالة بتتجدد تلقائياً كل دقيقة طول ما الصفحة مفتوحة، وإذا سكّرتي الصفحة بترجع "غير متصل" خلال 3 دقائق.')),
+    h('div',{class:'card'},h('b',null,'النسخ الاحتياطي'),h('div',null,'نزّلي نسخة كاملة (الزبائن والمحادثات والرسائل والطلبات) بشكل دوري وخزّنيها بمكان آمن. ملف الطلبات (CSV) بيفتح بإكسل.'),h('div',{class:'acts'},h('button',{class:'btn',onclick:backup},'تنزيل نسخة كاملة (JSON)'),h('button',{class:'btn gh',onclick:csvOrders},'تنزيل الطلبات (CSV)'))));
+  if(A.role==='owner'){const {data}=await A.sb.from('admins').select('*');const id=h('input',{type:'text',placeholder:'معرّف المستخدم (User ID)',dir:'ltr'}),rl=h('select',null,h('option',{value:'staff'},'موظفة (ترد وتحدّث الطلبات)'),h('option',{value:'owner'},'مالكة'));
+    sc.appendChild(h('div',{class:'card'},h('b',null,'المديرون'),...(data||[]).map(a=>h('div',{class:'acts'},h('code',null,a.user_id),h('span',null,a.role==='owner'?'مالكة':'موظفة'),a.user_id!==A.user.id?h('button',{class:'btn rd',onclick:async()=>{if(!confirm('إزالة هذا المدير؟'))return;const {error}=await A.sb.from('admins').delete().eq('user_id',a.user_id);if(error)return toast(err(error));toast('تمت الإزالة');draw()}},'إزالة'):null)),
+      h('div',{class:'f'},h('div',null,'لإضافة مدير: يسجّل دخوله مرة من هذه الصفحة، بيظهر له معرّف حسابه، وتلصقيه هون.'),id,rl,h('button',{class:'btn',onclick:async()=>{if(!/^[0-9a-f-]{36}$/i.test(id.value.trim()))return toast('المعرّف غير صحيح');const {error}=await A.sb.from('admins').insert({user_id:id.value.trim(),role:rl.value});if(error)return toast(err(error));toast('تمت الإضافة');draw()}},'إضافة'))))}
+}
+boot();
+</script>
+</body>
+</html>
