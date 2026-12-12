@@ -1,0 +1,1 @@
+window.BTP_CHAT={url:"https://izcwytuocgoxwkdolgpm.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6Y3d5dHVvY2dveHdrZG9sZ3BtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjU0OTAsImV4cCI6MjExMjYwMTQ5MH0.GzEY8GowPuiq38wGqdlz2PjBvYh4hWuLAHFe1yDOtNw"};
