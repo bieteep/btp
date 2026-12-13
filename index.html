@@ -2445,7 +2445,9 @@ function chSync(){document.body.classList.toggle('chatOn',chEnabled());if(chEnab
 function loadSB(){if(window.supabase)return Promise.resolve();if(CH.loading)return CH.loading;
   return CH.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=res;s.onerror=()=>{CH.loading=null;rej(new Error('load'))};document.head.appendChild(s)})}
 async function chInit(){const c=chCfg();if(!c)return false;if(CH.sb)return true;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   await loadSB();CH.sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'btp-chat-auth'},realtime:{params:{eventsPerSecond:10}}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CH.sb)CH.sb.auth.getSession().catch(()=>{})});
   CH.sb.auth.onAuthStateChange((ev,sess)=>{CH.user=sess?sess.user:null;if(ev==='SIGNED_OUT'){chTeardown();CH.cust=null;CH.conv=null;CH.msgs=[];CH.orders=[];CH.unread=0;chBadge()}});
   chStore();return true}
 // ---- store online/offline
@@ -3647,7 +3649,9 @@ function chSync(){document.body.classList.toggle('chatOn',chEnabled());if(chEnab
 function loadSB(){if(window.supabase)return Promise.resolve();if(CH.loading)return CH.loading;
   return CH.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=res;s.onerror=()=>{CH.loading=null;rej(new Error('load'))};document.head.appendChild(s)})}
 async function chInit(){const c=chCfg();if(!c)return false;if(CH.sb)return true;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   await loadSB();CH.sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'btp-chat-auth'},realtime:{params:{eventsPerSecond:10}}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CH.sb)CH.sb.auth.getSession().catch(()=>{})});
   CH.sb.auth.onAuthStateChange((ev,sess)=>{CH.user=sess?sess.user:null;if(ev==='SIGNED_OUT'){chTeardown();CH.cust=null;CH.conv=null;CH.msgs=[];CH.orders=[];CH.unread=0;chBadge()}});
   chStore();return true}
 // ---- store online/offline
