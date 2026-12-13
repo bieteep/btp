@@ -191,6 +191,7 @@ function orderCard(o,compact){const note=h('input',{type:'text',placeholder:'م�
     compact?null:h('div',null,'👤 '+o.name+' · '+o.phone),
     ...(o.items||[]).map(d=>h('div',{class:'prod',style:'background:var(--soft)'},d.img?h('img',{src:d.img,alt:''}):null,h('div',null,h('b',null,d.n+' × '+d.qty),[d.variant,money(d.price)].filter(Boolean).join(' · ')))),
     h('div',null,'📍 '+o.address),o.delivery_pref?h('div',null,'🚚 '+o.delivery_pref):null,o.notes?h('div',null,'📝 '+o.notes):null,
+    (+o.discount>0)?h('div',null,'🏷️ خصم '+(o.promo||'')+': −'+money(o.discount)):null,o.pay?h('div',null,'💳 الدفع: '+(o.pay==='click'?'Click (تحويل)':'كاش عند الاستلام')):null,
     h('div',null,h('b',null,'الإجمالي: '+money(o.total)),' (توصيل '+money(o.delivery_fee)+') · '+fmt(o.created_at)),
     h('div',{class:'f'},note,h('div',{class:'acts'},
       o.status==='pending'?[h('button',{class:'btn',onclick:()=>upd('accepted')},'✓ قبول'),h('button',{class:'btn rd',onclick:()=>upd('rejected')},'✕ رفض')]:null,sel)))}
