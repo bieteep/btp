@@ -67,7 +67,7 @@ const PR={low:'منخفضة',normal:'عادية',high:'عالية'};
 const AS={pending:'بانتظار القرار',approved:'موافَق عليه',rejected:'مرفوض'};
 const ROLE={owner:'المالكة',department_manager:'مديرة قسم',employee:'موظفة'};
 const LS={new:'جديد',contacted:'تم التواصل',interested:'مهتم',ordered:'طلب',lost:'خسارة'},SRC={instagram:'انستغرام',whatsapp:'واتساب',store:'المتجر',referral:'توصية',other:'أخرى'},OS={new:'جديد',confirmed:'مؤكد',preparing:'قيد التجهيز',shipped:'في الطريق',delivered:'تم التسليم',cancelled:'ملغي'},CS={open:'مفتوحة',pending:'معلّقة',resolved:'محلولة'};
-const S={content:[],comps:[],notes:[],meta:[],items:[],exps:[],profit:null,from:'',to:'',leads:[],sorders:[],cases:[],sb:null,me:null,tab:'home',dep:null,deps:[],ov:null,tasks:[],staff:[],appr:[],audit:[],email:''};
+const S={bi:null,biDays:30,decs:[],content:[],comps:[],notes:[],meta:[],items:[],exps:[],profit:null,from:'',to:'',leads:[],sorders:[],cases:[],sb:null,me:null,tab:'home',dep:null,deps:[],ov:null,tasks:[],staff:[],appr:[],audit:[],email:''};
 function err(e){const m=String((e&&e.message)||e);if(/rate limit/i.test(m))return 'انتظري قليلاً قبل طلب رمز جديد';if(/invalid|expired/i.test(m))return 'الرمز غير صحيح أو منتهي';if(/permission|row-level|owner_only|forbidden|approval_required|approved_content_locked/i.test(m))return 'ما عندك صلاحية لهذا الإجراء';if(/no_invite/.test(m))return 'ما في دعوة لهذا الإيميل';if(/email_not_confirmed/.test(m))return 'الإيميل غير مؤكَّد';return m||'صار خطأ'}
 const cfg=()=>window.BTP_CHAT&&window.BTP_CHAT.url?window.BTP_CHAT:null;
 function screen(n){const a=$('#app');a.innerHTML='';a.appendChild(n)}
@@ -94,8 +94,9 @@ async function loadAll(){const sb=S.sb;
   q.push(sb.from('inventory_items').select('*').order('name').limit(500),sb.from('expenses').select('*').order('spent_on',{ascending:false}).limit(300));
   q.push(sb.from('leads').select('*').order('created_at',{ascending:false}).limit(300),sb.from('sales_orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('support_cases').select('*').order('created_at',{ascending:false}).limit(300));
   if(S.isOwner){q.push(sb.rpc('corp_overview'));q.push(sb.from('audit_logs').select('*').order('at',{ascending:false}).limit(100));q.push(sb.from('staff_invites').select('*').order('created_at',{ascending:false}).limit(100))}
-  q.push(sb.from('content_items').select('*').order('created_at',{ascending:false}).limit(300),sb.from('competitors').select('*').order('name').limit(200),sb.from('research_notes').select('*').order('created_at',{ascending:false}).limit(300));
-  const r=await Promise.all(q);const ob=S.isOwner?3:0;S.content=r[10+ob].data||[];S.comps=r[11+ob].data||[];S.notes=r[12+ob].data||[];
+  q.push(sb.from('content_items').select('*').order('created_at',{ascending:false}).limit(300),sb.from('competitors').select('*').order('name').limit(200),sb.from('research_notes').select('*').order('created_at',{ascending:false}).limit(300),sb.from('decisions').select('*').order('created_at',{ascending:false}).limit(200));
+  const r=await Promise.all(q);const ob=S.isOwner?3:0;S.content=r[10+ob].data||[];S.comps=r[11+ob].data||[];S.notes=r[12+ob].data||[];S.decs=r[13+ob].data||[];
+  S.bi=null;if(S.isOwner||S.me.permissions.includes('reports.read')){const to=ymd(0),fr=ymd(-S.biDays+1);const b=await sb.rpc('corp_bi',{p_from:fr,p_to:to});S.bi=b.error?null:b.data}
   S.deps=r[0].data||[];S.tasks=r[1].data||[];S.staff=r[2].data||[];S.appr=r[3].data||[];S.meta=r[4].data||[];S.items=r[5].data||[];S.exps=r[6].data||[];S.leads=r[7].data||[];S.sorders=r[8].data||[];S.cases=r[9].data||[];
   if(S.isOwner){S.ov=r[10].data;S.audit=r[11].data||[];S.inv=r[12].data||[]}
   const fin=S.isOwner||(((S.deps.find(d=>d.id===S.me.department_id)||{}).code)==='finance'&&S.me.permissions.includes('finance.read'));
@@ -108,6 +109,7 @@ function shell(){const pend=S.appr.filter(a=>a.status==='pending').length;
   if(S.items.length||S.isOwner||S.me.permissions.includes('inventory.read'))if(S.isOwner||['operations','sales','customer_service','finance'].includes(myDep))tabs.push(['inv','المخزون']);
   if(S.profit)tabs.push(['fin','المالية']);
   if(S.meta.length)tabs.push(['meta','Meta وانستغرام']);
+  if(S.bi)tabs.push(['bi','التحليلات والقرارات']);
   if(S.isOwner||S.content.length)tabs.push(['content','المحتوى']);
   if(S.isOwner||S.comps.length||S.notes.length)tabs.push(['research','الأبحاث والمنافسون']);
   if(S.isOwner)tabs.push(['audit','سجل التدقيق']);
@@ -119,6 +121,7 @@ function draw(){const m=$('#main');if(!m)return;m.innerHTML='';
   if(S.tab==='appr')return m.append(...viewAppr());
   if(S.tab==='audit')return m.append(...viewAudit());
   if(S.tab==='meta')return m.append(...viewMeta());
+  if(S.tab==='bi')return m.append(...viewBI());
   if(S.tab==='content')return m.append(...viewContent());
   if(S.tab==='research')return m.append(...viewResearch());
   if(S.tab==='inv')return m.append(...viewInv());
@@ -158,6 +161,7 @@ function viewAppr(){const list=S.appr;const decide=async(a,st)=>{const note=st==
     S.isOwner&&a.status==='pending'?[h('button',{class:'btn sm',onclick:()=>decide(a,'approved')},'موافقة'),h('button',{class:'btn sm no',onclick:()=>decide(a,'rejected')},'رفض')]:null)):h('div',{class:'empty'},'لا طلبات'))]}
 function viewAudit(){return [h('h2',null,'سجل التدقيق (آخر 100 حدث)'),h('div',{class:'card'},S.audit.length?S.audit.map(l=>h('div',{class:'row'},h('div',{class:'tx'},h('b',null,l.action),h('small',null,new Date(l.at).toLocaleString('ar')+' · '+(l.actor_role||'—')+' · '+(l.table_name||'')))) ):h('div',{class:'empty'},'لا أحداث'))]}
 const refresh=async()=>{await loadAll();draw()};
+const ymd=n=>{const d=new Date(Date.now()+n*864e5);return d.toLocaleDateString('en-CA',{timeZone:'Asia/Amman'})};
 const money=v=>(+v||0).toFixed(2)+' د.أ';
 const mut=async(p)=>{const {error}=await p;if(error){toast(err(error));return false}return true};
 function viewLeads(){const nm=h('input',{type:'text',placeholder:'الاسم'}),ph=h('input',{type:'text',placeholder:'الهاتف',inputmode:'tel'}),sr=h('select',null,Object.entries(SRC).map(([k,v])=>h('option',{value:k},v))),nt=h('input',{type:'text',placeholder:'ملاحظة'});
@@ -247,6 +251,31 @@ function viewResearch(){const canW=S.isOwner||S.me.permissions.includes('researc
    h('h3',{style:'margin-top:16px'},'ملاحظات البحث ('+S.notes.length+')'),canW?h('div',{class:'card',style:'margin-bottom:12px'},h('div',{class:'form'},nk,nt,nc),nb,h('div',{class:'form'},nu,h('button',{class:'btn',onclick:addN},'إضافة ملاحظة'))):null,
    h('div',{class:'card'},S.notes.length?S.notes.map(n=>h('div',{class:'row'},h('div',{class:'tx'},h('b',null,n.title),h('small',null,RK[n.kind]+((S.comps.find(c=>c.id===n.competitor_id)||{}).name?' · '+S.comps.find(c=>c.id===n.competitor_id).name:'')),n.body?h('small',{style:'display:block;white-space:pre-wrap'},n.body):null,n.source_url?h('a',{href:n.source_url,target:'_blank',rel:'noopener',style:'color:inherit;font-size:12px'},'المصدر'):null),
      canDel?h('button',{class:'btn gh sm',onclick:async()=>{if(confirm('حذف؟')&&await mut(S.sb.from('research_notes').delete().eq('id',n.id)))refresh()}},'حذف'):null)):h('div',{class:'empty'},'لا ملاحظات بعد'))]}
+const CH={whatsapp:'واتساب',instagram:'انستغرام',store:'المتجر',other:'أخرى'},DST={open:'مفتوح',decided:'تم القرار',dropped:'ملغى'};
+function bars(rows,key,lab,fmt){const mx=Math.max(1,...rows.map(r=>+r[key]||0));return rows.map(r=>h('div',{style:'margin:6px 0'},h('div',{style:'display:flex;justify-content:space-between;font-size:13px'},h('span',null,lab(r)),h('b',null,fmt(r))),h('div',{style:'height:8px;border-radius:6px;background:var(--bg2,#ffe3f1)'},h('div',{style:'height:8px;border-radius:6px;background:var(--pink);width:'+Math.max(3,(+r[key]||0)/mx*100)+'%'}))))}
+function viewBI(){const b=S.bi,canW=S.isOwner||S.me.permissions.includes('reports.write');
+  const rg=h('select',{onchange:async e=>{S.biDays=+e.target.value;await refresh()}},[7,30,90].map(n=>h('option',{value:n,selected:n===S.biDays},'آخر '+n+' يوماً')));
+  const days=b.daily||[],mxd=Math.max(1,...days.map(d=>+d.revenue));
+  const ti=h('input',{type:'text',placeholder:'القرار المطلوب (مثلاً: هل نرفع ميزانية الإعلان؟)'}),cx=h('textarea',{placeholder:'المعطيات والأرقام',rows:'2'}),op=h('input',{type:'text',placeholder:'الخيارات'});
+  const add=async()=>{if(ti.value.trim().length<2)return toast('اكتبي القرار');if(await mut(S.sb.from('decisions').insert({title:ti.value.trim(),context:cx.value.trim()||null,options:op.value.trim()||null}))){toast('أُضيف');refresh()}};
+  const dec=async(d,st)=>{let ch=null;if(st==='decided'){ch=prompt('ما القرار الذي اتُّخذ؟');if(!ch)return}if(await mut(S.sb.from('decisions').update({status:st,chosen:ch,decided_on:st==='open'?null:ymd(0)}).eq('id',d.id)))refresh()};
+  const sup=b.support||{},ld=b.leads||{},ct=b.content||{};
+  return [h('h2',null,'التحليلات'),h('div',{class:'form'},rg),
+   h('div',{class:'card',style:'margin:12px 0'},h('div',{class:'row'},h('div',{class:'tx'},h('b',null,money(b.revenue)),h('small',null,'المبيعات بعد الخصم')),h('div',{class:'tx'},h('b',null,b.orders),h('small',null,'طلبات')),h('div',{class:'tx'},h('b',null,money(b.avg_order)),h('small',null,'متوسط الطلب'))),
+     h('div',{class:'row'},h('div',{class:'tx'},h('b',null,(b.customers||{}).buyers||0),h('small',null,'زبونات اشترين')),h('div',{class:'tx'},h('b',null,(b.customers||{}).repeat||0),h('small',null,'اشترين أكثر من مرة')))),
+   days.length?h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,'المبيعات اليومية'),h('div',{style:'display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:8px'},days.map(d=>h('div',{title:d.d+' · '+money(d.revenue),style:'flex:1;min-width:4px;background:var(--pink);border-radius:3px 3px 0 0;height:'+Math.max(4,d.revenue/mxd*100)+'%'})))):h('div',{class:'card',style:'margin-bottom:12px'},h('div',{class:'empty'},'لا طلبات في هذه الفترة بعد')),
+   (b.by_channel||[]).length?h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,'حسب القناة'),bars(b.by_channel,'revenue',r=>(CH[r.channel]||r.channel)+' ('+r.orders+')',r=>money(r.revenue))):null,
+   (b.top_products||[]).length?h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,'الأكثر مبيعاً'),bars(b.top_products,'revenue',r=>r.name+' × '+r.qty,r=>money(r.revenue))):null,
+   h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,'العملاء والدعم والمحتوى'),
+     h('div',{class:'row'},h('div',{class:'tx'},'عملاء محتملون',h('small',null,Object.entries(LS).map(([k,v])=>v+': '+(ld[k]||0)).join(' · ')))),
+     h('div',{class:'row'},h('div',{class:'tx'},'خدمة العملاء',h('small',null,'مفتوحة '+(sup.open||0)+' · محلولة '+(sup.resolved||0)+(sup.avg_hours!=null?' · متوسط الحل '+sup.avg_hours+' ساعة':'')))),
+     h('div',{class:'row'},h('div',{class:'tx'},'المحتوى',h('small',null,Object.entries(CST).map(([k,v])=>v+': '+(ct[k]||0)).join(' · '))))),
+   (b.low_stock||[]).length?h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,'مخزون يحتاج تعبئة'),b.low_stock.map(i=>h('div',{class:'row'},h('div',{class:'tx'},i.name),h('span',{class:'pill high'},i.stock+' / '+i.reorder)))):null,
+   h('h2',null,'سجل القرارات ('+S.decs.length+')'),h('small',null,'سجّلي القرار مع أرقامه وخياراته، وتأخذين الأرقام أعلاه. التحليل المعمّق أكتبه لك عند الطلب.'),
+   canW?h('div',{class:'card',style:'margin:12px 0'},h('div',{class:'form'},ti,op),cx,h('div',{class:'form'},h('button',{class:'btn',onclick:add},'تسجيل قرار'))):null,
+   h('div',{class:'card'},S.decs.length?S.decs.map(d=>h('div',{class:'row',style:'flex-wrap:wrap'},h('div',{class:'tx'},h('b',null,d.title),h('small',null,DST[d.status]+(d.decided_on?' · '+d.decided_on:'')+(d.options?' · خيارات: '+d.options:'')),d.context?h('small',{style:'display:block;white-space:pre-wrap'},d.context):null,d.chosen?h('small',{style:'display:block'},'القرار: '+d.chosen):null),
+     canW?h('select',{onchange:e=>dec(d,e.target.value)},Object.keys(DST).map(k=>h('option',{value:k,selected:k===d.status},DST[k]))):h('span',{class:'pill'},DST[d.status]),
+     S.isOwner?h('button',{class:'btn gh sm',onclick:async()=>{if(confirm('حذف؟')&&await mut(S.sb.from('decisions').delete().eq('id',d.id)))refresh()}},'حذف'):null)):h('div',{class:'empty'},'لا قرارات مسجّلة'))]}
 boot();
 </script>
 </body>
