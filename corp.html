@@ -67,7 +67,7 @@ const PR={low:'منخفضة',normal:'عادية',high:'عالية'};
 const AS={pending:'بانتظار القرار',approved:'موافَق عليه',rejected:'مرفوض'};
 const ROLE={owner:'المالكة',department_manager:'مديرة قسم',employee:'موظفة'};
 const LS={new:'جديد',contacted:'تم التواصل',interested:'مهتم',ordered:'طلب',lost:'خسارة'},SRC={instagram:'انستغرام',whatsapp:'واتساب',store:'المتجر',referral:'توصية',other:'أخرى'},OS={new:'جديد',confirmed:'مؤكد',preparing:'قيد التجهيز',shipped:'في الطريق',delivered:'تم التسليم',cancelled:'ملغي'},CS={open:'مفتوحة',pending:'معلّقة',resolved:'محلولة'};
-const S={items:[],exps:[],profit:null,from:'',to:'',leads:[],sorders:[],cases:[],sb:null,me:null,tab:'home',dep:null,deps:[],ov:null,tasks:[],staff:[],appr:[],audit:[],email:''};
+const S={meta:[],items:[],exps:[],profit:null,from:'',to:'',leads:[],sorders:[],cases:[],sb:null,me:null,tab:'home',dep:null,deps:[],ov:null,tasks:[],staff:[],appr:[],audit:[],email:''};
 function err(e){const m=String((e&&e.message)||e);if(/rate limit/i.test(m))return 'انتظري قليلاً قبل طلب رمز جديد';if(/invalid|expired/i.test(m))return 'الرمز غير صحيح أو منتهي';if(/permission|row-level|owner_only|forbidden/i.test(m))return 'ما عندك صلاحية لهذا الإجراء';if(/no_invite/.test(m))return 'ما في دعوة لهذا الإيميل';if(/email_not_confirmed/.test(m))return 'الإيميل غير مؤكَّد';return m||'صار خطأ'}
 const cfg=()=>window.BTP_CHAT&&window.BTP_CHAT.url?window.BTP_CHAT:null;
 function screen(n){const a=$('#app');a.innerHTML='';a.appendChild(n)}
@@ -90,12 +90,13 @@ async function enter(){
   S.me=data;S.isOwner=data.role==='owner';await loadAll();shell()}
 async function loadAll(){const sb=S.sb;
   const q=[sb.from('departments').select('*').order('created_at'),sb.from('tasks').select('*').order('created_at',{ascending:false}).limit(500),sb.from('staff_members').select('*').order('created_at'),sb.from('approvals').select('*').order('created_at',{ascending:false}).limit(200)];
+  q.push(sb.from('meta_snapshots').select('*').order('captured_at',{ascending:false}).limit(100));
   q.push(sb.from('inventory_items').select('*').order('name').limit(500),sb.from('expenses').select('*').order('spent_on',{ascending:false}).limit(300));
   q.push(sb.from('leads').select('*').order('created_at',{ascending:false}).limit(300),sb.from('sales_orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('support_cases').select('*').order('created_at',{ascending:false}).limit(300));
   if(S.isOwner){q.push(sb.rpc('corp_overview'));q.push(sb.from('audit_logs').select('*').order('at',{ascending:false}).limit(100));q.push(sb.from('staff_invites').select('*').order('created_at',{ascending:false}).limit(100))}
   const r=await Promise.all(q);
-  S.deps=r[0].data||[];S.tasks=r[1].data||[];S.staff=r[2].data||[];S.appr=r[3].data||[];S.items=r[4].data||[];S.exps=r[5].data||[];S.leads=r[6].data||[];S.sorders=r[7].data||[];S.cases=r[8].data||[];
-  if(S.isOwner){S.ov=r[9].data;S.audit=r[10].data||[];S.inv=r[11].data||[]}
+  S.deps=r[0].data||[];S.tasks=r[1].data||[];S.staff=r[2].data||[];S.appr=r[3].data||[];S.meta=r[4].data||[];S.items=r[5].data||[];S.exps=r[6].data||[];S.leads=r[7].data||[];S.sorders=r[8].data||[];S.cases=r[9].data||[];
+  if(S.isOwner){S.ov=r[10].data;S.audit=r[11].data||[];S.inv=r[12].data||[]}
   const fin=S.isOwner||(((S.deps.find(d=>d.id===S.me.department_id)||{}).code)==='finance'&&S.me.permissions.includes('finance.read'));
   if(fin){const d=new Date(),f=S.from||new Date(d.getFullYear(),d.getMonth(),1).toLocaleDateString('en-CA'),t=S.to||d.toLocaleDateString('en-CA');S.from=f;S.to=t;const p=await sb.rpc('corp_profit',{p_from:f,p_to:t});S.profit=p.data||null}
   if(!S.dep)S.dep=S.isOwner?null:S.me.department_id}
@@ -105,6 +106,7 @@ function shell(){const pend=S.appr.filter(a=>a.status==='pending').length;
   const tabs=[['home',S.isOwner?'الأقسام':'قسمي']];if(S.isOwner||S.me.permissions.includes('approvals.request'))tabs.push(['appr','الموافقات'+(S.isOwner&&pend?'':'')]);const myDep=(S.deps.find(d=>d.id===S.me.department_id)||{}).code;const sales=S.isOwner||['sales','customer_service'].includes(myDep);if(sales){tabs.push(['leads','العملاء المحتملون'],['sorders','طلبات واتساب'],['cases','خدمة العملاء'])}
   if(S.items.length||S.isOwner||S.me.permissions.includes('inventory.read'))if(S.isOwner||['operations','sales','customer_service','finance'].includes(myDep))tabs.push(['inv','المخزون']);
   if(S.profit)tabs.push(['fin','المالية']);
+  if(S.meta.length)tabs.push(['meta','Meta وانستغرام']);
   if(S.isOwner)tabs.push(['audit','سجل التدقيق']);
   const app=h('div',null,h('div',{class:'top'},h('b',null,'BTP'),h('span',null,S.me.full_name+' · '+ROLE[S.me.role]),h('div',{class:'sp'}),h('button',{onclick:async()=>{await loadAll();draw();toast('تم التحديث')}},'تحديث'),h('button',{onclick:async()=>{await S.sb.auth.signOut();location.reload()}},'خروج')),
     h('div',{class:'tabs'},tabs.map(([k,l])=>h('button',{class:S.tab===k?'on':'',onclick:()=>{S.tab=k;if(k==='home'&&S.isOwner)S.dep=null;shell()}},l,k==='appr'&&S.isOwner&&pend?h('i',null,pend):null))),
@@ -113,6 +115,7 @@ function shell(){const pend=S.appr.filter(a=>a.status==='pending').length;
 function draw(){const m=$('#main');if(!m)return;m.innerHTML='';
   if(S.tab==='appr')return m.append(...viewAppr());
   if(S.tab==='audit')return m.append(...viewAudit());
+  if(S.tab==='meta')return m.append(...viewMeta());
   if(S.tab==='inv')return m.append(...viewInv());
   if(S.tab==='fin')return m.append(...viewFin());
   if(S.tab==='leads')return m.append(...viewLeads());
@@ -208,6 +211,12 @@ function viewFin(){const p=S.profit||{};const f=h('input',{type:'date',value:S.f
    h('small',null,'عدد الطلبات في الفترة: '+(p.orders||0)+' · رسوم التوصيل المحصّلة (غير محسوبة بالربح): '+money(p.delivery_fees)),
    S.isOwner?h('div',{class:'card',style:'margin:12px 0'},h('b',null,'تسجيل مصروف'),h('div',{class:'form',style:'margin-top:8px'},ca,am,nt,h('button',{class:'btn',onclick:add},'تسجيل'))):null,
    h('div',{class:'card'},h('b',null,'المصاريف'),S.exps.length?S.exps.map(e=>h('div',{class:'row'},h('div',{class:'tx'},e.category,h('small',null,e.spent_on+(e.note?' · '+e.note:''))),h('b',null,money(e.amount)),S.isOwner?h('button',{class:'btn gh sm',onclick:async()=>{if(confirm('حذف المصروف؟')&&await mut(S.sb.from('expenses').delete().eq('id',e.id)))refresh()}},'حذف'):null)):h('div',{class:'empty'},'لا مصاريف'))]}
+function viewMeta(){const acc=S.meta.filter(x=>x.kind==='ad_account'),cam=S.meta.filter(x=>x.kind==='campaign'),ig=S.meta.filter(x=>x.kind==='ig_post').sort((a,b)=>b.data.likes-a.data.likes);
+  const when=S.meta.length?new Date(S.meta[0].captured_at).toLocaleDateString('ar'):'';
+  return [h('h2',null,'Meta وانستغرام'),h('small',null,'لقطة للقراءة فقط بتاريخ '+when+' — تُحدَّث عند الطلب من Claude'),
+   acc.length?h('div',{class:'card',style:'margin:12px 0'},h('b',null,'حسابات الإعلانات'),acc.map(a=>h('div',{class:'row'},h('div',{class:'tx'},a.data.name,h('small',null,a.data.note||('صرف 30 يوماً: '+(a.data.spend_30d||0)+'$'))),h('span',{class:'pill '+(a.data.status!=='ACTIVE'?'high':'')},a.data.status)))):null,
+   cam.length?h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,'الحملات'),cam.map(c=>h('div',{class:'row'},h('div',{class:'tx'},c.data.name,h('small',null,(c.data.daily_budget?'ميزانية يومية '+c.data.daily_budget+'$ · ':'')+'صرف 30 يوماً: '+(c.data.spend_30d||0)+'$')),h('span',{class:'pill'},c.data.status)))):null,
+   ig.length?h('div',{class:'card'},h('b',null,'أفضل منشورات انستغرام'),ig.map(p=>h('div',{class:'row'},h('div',{class:'tx'},h('a',{href:p.data.url,target:'_blank',rel:'noopener',style:'color:inherit'},p.data.caption||'—'),h('small',null,p.data.ts+' · '+(p.data.product==='REELS'?'ريل':'منشور'))),h('span',{class:'pill'},'❤ '+p.data.likes),h('span',{class:'pill'},'💬 '+p.data.comments)))):null]}
 boot();
 </script>
 </body>
