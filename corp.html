@@ -67,8 +67,8 @@ const PR={low:'منخفضة',normal:'عادية',high:'عالية'};
 const AS={pending:'بانتظار القرار',approved:'موافَق عليه',rejected:'مرفوض'};
 const ROLE={owner:'المالكة',department_manager:'مديرة قسم',employee:'موظفة'};
 const LS={new:'جديد',contacted:'تم التواصل',interested:'مهتم',ordered:'طلب',lost:'خسارة'},SRC={instagram:'انستغرام',whatsapp:'واتساب',store:'المتجر',referral:'توصية',other:'أخرى'},OS={new:'جديد',confirmed:'مؤكد',preparing:'قيد التجهيز',shipped:'في الطريق',delivered:'تم التسليم',cancelled:'ملغي'},CS={open:'مفتوحة',pending:'معلّقة',resolved:'محلولة'};
-const S={meta:[],items:[],exps:[],profit:null,from:'',to:'',leads:[],sorders:[],cases:[],sb:null,me:null,tab:'home',dep:null,deps:[],ov:null,tasks:[],staff:[],appr:[],audit:[],email:''};
-function err(e){const m=String((e&&e.message)||e);if(/rate limit/i.test(m))return 'انتظري قليلاً قبل طلب رمز جديد';if(/invalid|expired/i.test(m))return 'الرمز غير صحيح أو منتهي';if(/permission|row-level|owner_only|forbidden/i.test(m))return 'ما عندك صلاحية لهذا الإجراء';if(/no_invite/.test(m))return 'ما في دعوة لهذا الإيميل';if(/email_not_confirmed/.test(m))return 'الإيميل غير مؤكَّد';return m||'صار خطأ'}
+const S={content:[],comps:[],notes:[],meta:[],items:[],exps:[],profit:null,from:'',to:'',leads:[],sorders:[],cases:[],sb:null,me:null,tab:'home',dep:null,deps:[],ov:null,tasks:[],staff:[],appr:[],audit:[],email:''};
+function err(e){const m=String((e&&e.message)||e);if(/rate limit/i.test(m))return 'انتظري قليلاً قبل طلب رمز جديد';if(/invalid|expired/i.test(m))return 'الرمز غير صحيح أو منتهي';if(/permission|row-level|owner_only|forbidden|approval_required|approved_content_locked/i.test(m))return 'ما عندك صلاحية لهذا الإجراء';if(/no_invite/.test(m))return 'ما في دعوة لهذا الإيميل';if(/email_not_confirmed/.test(m))return 'الإيميل غير مؤكَّد';return m||'صار خطأ'}
 const cfg=()=>window.BTP_CHAT&&window.BTP_CHAT.url?window.BTP_CHAT:null;
 function screen(n){const a=$('#app');a.innerHTML='';a.appendChild(n)}
 async function boot(){const c=cfg();if(!c)return screen(h('div',{class:'login'},h('h1',null,'الإعداد ناقص'),h('p',null,'ملف config.js غير موجود.')));
@@ -94,7 +94,8 @@ async function loadAll(){const sb=S.sb;
   q.push(sb.from('inventory_items').select('*').order('name').limit(500),sb.from('expenses').select('*').order('spent_on',{ascending:false}).limit(300));
   q.push(sb.from('leads').select('*').order('created_at',{ascending:false}).limit(300),sb.from('sales_orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('support_cases').select('*').order('created_at',{ascending:false}).limit(300));
   if(S.isOwner){q.push(sb.rpc('corp_overview'));q.push(sb.from('audit_logs').select('*').order('at',{ascending:false}).limit(100));q.push(sb.from('staff_invites').select('*').order('created_at',{ascending:false}).limit(100))}
-  const r=await Promise.all(q);
+  q.push(sb.from('content_items').select('*').order('created_at',{ascending:false}).limit(300),sb.from('competitors').select('*').order('name').limit(200),sb.from('research_notes').select('*').order('created_at',{ascending:false}).limit(300));
+  const r=await Promise.all(q);const ob=S.isOwner?3:0;S.content=r[10+ob].data||[];S.comps=r[11+ob].data||[];S.notes=r[12+ob].data||[];
   S.deps=r[0].data||[];S.tasks=r[1].data||[];S.staff=r[2].data||[];S.appr=r[3].data||[];S.meta=r[4].data||[];S.items=r[5].data||[];S.exps=r[6].data||[];S.leads=r[7].data||[];S.sorders=r[8].data||[];S.cases=r[9].data||[];
   if(S.isOwner){S.ov=r[10].data;S.audit=r[11].data||[];S.inv=r[12].data||[]}
   const fin=S.isOwner||(((S.deps.find(d=>d.id===S.me.department_id)||{}).code)==='finance'&&S.me.permissions.includes('finance.read'));
@@ -107,6 +108,8 @@ function shell(){const pend=S.appr.filter(a=>a.status==='pending').length;
   if(S.items.length||S.isOwner||S.me.permissions.includes('inventory.read'))if(S.isOwner||['operations','sales','customer_service','finance'].includes(myDep))tabs.push(['inv','المخزون']);
   if(S.profit)tabs.push(['fin','المالية']);
   if(S.meta.length)tabs.push(['meta','Meta وانستغرام']);
+  if(S.isOwner||S.content.length)tabs.push(['content','المحتوى']);
+  if(S.isOwner||S.comps.length||S.notes.length)tabs.push(['research','الأبحاث والمنافسون']);
   if(S.isOwner)tabs.push(['audit','سجل التدقيق']);
   const app=h('div',null,h('div',{class:'top'},h('b',null,'BTP'),h('span',null,S.me.full_name+' · '+ROLE[S.me.role]),h('div',{class:'sp'}),h('button',{onclick:async()=>{await loadAll();draw();toast('تم التحديث')}},'تحديث'),h('button',{onclick:async()=>{await S.sb.auth.signOut();location.reload()}},'خروج')),
     h('div',{class:'tabs'},tabs.map(([k,l])=>h('button',{class:S.tab===k?'on':'',onclick:()=>{S.tab=k;if(k==='home'&&S.isOwner)S.dep=null;shell()}},l,k==='appr'&&S.isOwner&&pend?h('i',null,pend):null))),
@@ -116,6 +119,8 @@ function draw(){const m=$('#main');if(!m)return;m.innerHTML='';
   if(S.tab==='appr')return m.append(...viewAppr());
   if(S.tab==='audit')return m.append(...viewAudit());
   if(S.tab==='meta')return m.append(...viewMeta());
+  if(S.tab==='content')return m.append(...viewContent());
+  if(S.tab==='research')return m.append(...viewResearch());
   if(S.tab==='inv')return m.append(...viewInv());
   if(S.tab==='fin')return m.append(...viewFin());
   if(S.tab==='leads')return m.append(...viewLeads());
@@ -217,6 +222,31 @@ function viewMeta(){const acc=S.meta.filter(x=>x.kind==='ad_account'),cam=S.meta
    acc.length?h('div',{class:'card',style:'margin:12px 0'},h('b',null,'حسابات الإعلانات'),acc.map(a=>h('div',{class:'row'},h('div',{class:'tx'},a.data.name,h('small',null,a.data.note||('صرف 30 يوماً: '+(a.data.spend_30d||0)+'$'))),h('span',{class:'pill '+(a.data.status!=='ACTIVE'?'high':'')},a.data.status)))):null,
    cam.length?h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,'الحملات'),cam.map(c=>h('div',{class:'row'},h('div',{class:'tx'},c.data.name,h('small',null,(c.data.daily_budget?'ميزانية يومية '+c.data.daily_budget+'$ · ':'')+'صرف 30 يوماً: '+(c.data.spend_30d||0)+'$')),h('span',{class:'pill'},c.data.status)))):null,
    ig.length?h('div',{class:'card'},h('b',null,'أفضل منشورات انستغرام'),ig.map(p=>h('div',{class:'row'},h('div',{class:'tx'},h('a',{href:p.data.url,target:'_blank',rel:'noopener',style:'color:inherit'},p.data.caption||'—'),h('small',null,p.data.ts+' · '+(p.data.product==='REELS'?'ريل':'منشور'))),h('span',{class:'pill'},'❤ '+p.data.likes),h('span',{class:'pill'},'💬 '+p.data.comments)))):null]}
+const CST={idea:'فكرة',draft:'مسودة',review:'للمراجعة',approved:'معتمد',scheduled:'مجدول',published:'منشور'},CPL={instagram:'انستغرام',facebook:'فيسبوك',tiktok:'تيك توك',story:'ستوري',other:'أخرى'},CFM={reel:'ريل',post:'منشور',story:'ستوري',carousel:'كاروسيل',ad:'إعلان'},RK={market:'سوق',competitor:'منافس',trend:'ترند',customer:'زبائن',idea:'فكرة'};
+function viewContent(){const canApprove=S.isOwner||S.me.role==='department_manager',canDel=canApprove;
+  const ti=h('input',{type:'text',placeholder:'عنوان الفكرة'}),pl=h('select',null,Object.entries(CPL).map(([k,v])=>h('option',{value:k},v))),fm=h('select',null,Object.entries(CFM).map(([k,v])=>h('option',{value:k},v))),cp=h('textarea',{placeholder:'النص / الكابشن',rows:'3'}),hs=h('input',{type:'text',placeholder:'هاشتاغات'}),dt=h('input',{type:'date'});
+  const add=async()=>{if(ti.value.trim().length<2)return toast('اكتبي العنوان');if(await mut(S.sb.from('content_items').insert({title:ti.value.trim(),platform:pl.value,format:fm.value,caption:cp.value.trim()||null,hashtags:hs.value.trim()||null,scheduled_for:dt.value||null}))){toast('أُضيف');refresh()}};
+  const opts=canApprove?Object.keys(CST):['idea','draft','review'];
+  const row=c=>{const locked=!canApprove&&['approved','scheduled','published'].includes(c.status);
+    return h('div',{class:'row',style:'flex-wrap:wrap'},h('div',{class:'tx'},h('b',null,c.title),h('small',null,CPL[c.platform]+' · '+CFM[c.format]+(c.scheduled_for?' · '+c.scheduled_for:'')),c.caption?h('small',{style:'display:block;white-space:pre-wrap'},c.caption):null,c.hashtags?h('small',{style:'display:block'},c.hashtags):null),
+      locked?h('span',{class:'pill'},CST[c.status]):h('select',{onchange:async e=>{if(await mut(S.sb.from('content_items').update({status:e.target.value}).eq('id',c.id)))refresh();else refresh()}},opts.concat(opts.includes(c.status)?[]:[c.status]).map(k=>h('option',{value:k,selected:k===c.status},CST[k]))),
+      canDel?h('button',{class:'btn gh sm',onclick:async()=>{if(confirm('حذف؟')&&await mut(S.sb.from('content_items').delete().eq('id',c.id)))refresh()}},'حذف'):null)};
+  return [h('h2',null,'استوديو المحتوى ('+S.content.length+')'),h('small',null,'الموظفة تكتب وتراجع، والاعتماد والجدولة للمالكة أو مديرة القسم. النصوص تُكتب بطلبك من Claude.'),
+   h('div',{class:'card',style:'margin:12px 0'},h('div',{class:'form'},ti,pl,fm),cp,h('div',{class:'form'},hs,dt,h('button',{class:'btn',onclick:add},'إضافة'))),
+   h('div',{class:'card'},S.content.length?S.content.map(row):h('div',{class:'empty'},'لا محتوى بعد'))]}
+function viewResearch(){const canW=S.isOwner||S.me.permissions.includes('research.write'),canDel=S.isOwner||S.me.role==='department_manager';
+  const cn=h('input',{type:'text',placeholder:'اسم المنافس'}),ci=h('input',{type:'text',placeholder:'حساب انستغرام (بدون @)'}),cw=h('input',{type:'text',placeholder:'الموقع https://',inputmode:'url'}),cl=h('select',null,h('option',{value:''},'مستوى السعر'),h('option',{value:'low'},'رخيص'),h('option',{value:'mid'},'متوسط'),h('option',{value:'high'},'غالي')),cs=h('input',{type:'text',placeholder:'نقاط القوة'}),cx=h('input',{type:'text',placeholder:'نقاط الضعف'});
+  const addC=async()=>{if(cn.value.trim().length<2)return toast('اكتبي اسم المنافس');if(await mut(S.sb.from('competitors').insert({name:cn.value.trim(),instagram:ci.value.trim().replace(/^@/,'')||null,website:cw.value.trim()||null,price_level:cl.value||null,strengths:cs.value.trim()||null,weaknesses:cx.value.trim()||null}))){toast('أُضيف');refresh()}};
+  const nk=h('select',null,Object.entries(RK).map(([k,v])=>h('option',{value:k},v))),nt=h('input',{type:'text',placeholder:'عنوان الملاحظة'}),nb=h('textarea',{placeholder:'التفاصيل',rows:'3'}),nu=h('input',{type:'text',placeholder:'رابط المصدر (اختياري)',inputmode:'url'}),nc=h('select',null,h('option',{value:''},'منافس (اختياري)'),S.comps.map(c=>h('option',{value:c.id},c.name)));
+  const addN=async()=>{if(nt.value.trim().length<2)return toast('اكتبي العنوان');if(await mut(S.sb.from('research_notes').insert({kind:nk.value,title:nt.value.trim(),body:nb.value.trim()||null,source_url:nu.value.trim()||null,competitor_id:nc.value||null}))){toast('أُضيفت');refresh()}};
+  const PL={low:'رخيص',mid:'متوسط',high:'غالي'};
+  return [h('h2',null,'الأبحاث والمنافسون'),
+   h('h3',null,'المنافسون ('+S.comps.length+')'),canW?h('div',{class:'card',style:'margin-bottom:12px'},h('div',{class:'form'},cn,ci,cw,cl),h('div',{class:'form'},cs,cx,h('button',{class:'btn',onclick:addC},'إضافة منافس'))):null,
+   h('div',{class:'card'},S.comps.length?S.comps.map(c=>h('div',{class:'row'},h('div',{class:'tx'},h('b',null,c.name),h('small',null,[c.instagram?'@'+c.instagram:'',c.price_level?PL[c.price_level]:'',c.strengths?'قوة: '+c.strengths:'',c.weaknesses?'ضعف: '+c.weaknesses:''].filter(Boolean).join(' · '))),
+     canDel?h('button',{class:'btn gh sm',onclick:async()=>{if(confirm('حذف المنافس؟')&&await mut(S.sb.from('competitors').delete().eq('id',c.id)))refresh()}},'حذف'):null)):h('div',{class:'empty'},'لا منافسين بعد')),
+   h('h3',{style:'margin-top:16px'},'ملاحظات البحث ('+S.notes.length+')'),canW?h('div',{class:'card',style:'margin-bottom:12px'},h('div',{class:'form'},nk,nt,nc),nb,h('div',{class:'form'},nu,h('button',{class:'btn',onclick:addN},'إضافة ملاحظة'))):null,
+   h('div',{class:'card'},S.notes.length?S.notes.map(n=>h('div',{class:'row'},h('div',{class:'tx'},h('b',null,n.title),h('small',null,RK[n.kind]+((S.comps.find(c=>c.id===n.competitor_id)||{}).name?' · '+S.comps.find(c=>c.id===n.competitor_id).name:'')),n.body?h('small',{style:'display:block;white-space:pre-wrap'},n.body):null,n.source_url?h('a',{href:n.source_url,target:'_blank',rel:'noopener',style:'color:inherit;font-size:12px'},'المصدر'):null),
+     canDel?h('button',{class:'btn gh sm',onclick:async()=>{if(confirm('حذف؟')&&await mut(S.sb.from('research_notes').delete().eq('id',n.id)))refresh()}},'حذف'):null)):h('div',{class:'empty'},'لا ملاحظات بعد'))]}
 boot();
 </script>
 </body>
