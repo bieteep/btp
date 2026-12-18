@@ -67,7 +67,7 @@ const PR={low:'منخفضة',normal:'عادية',high:'عالية'};
 const AS={pending:'بانتظار القرار',approved:'موافَق عليه',rejected:'مرفوض'};
 const ROLE={owner:'المالكة',department_manager:'مديرة قسم',employee:'موظفة'};
 const LS={new:'جديد',contacted:'تم التواصل',interested:'مهتم',ordered:'طلب',lost:'خسارة'},SRC={instagram:'انستغرام',whatsapp:'واتساب',store:'المتجر',referral:'توصية',other:'أخرى'},OS={new:'جديد',confirmed:'مؤكد',preparing:'قيد التجهيز',shipped:'في الطريق',delivered:'تم التسليم',cancelled:'ملغي'},CS={open:'مفتوحة',pending:'معلّقة',resolved:'محلولة'};
-const S={bi:null,biDays:30,decs:[],content:[],comps:[],notes:[],meta:[],items:[],exps:[],profit:null,from:'',to:'',leads:[],sorders:[],cases:[],sb:null,me:null,tab:'home',dep:null,deps:[],ov:null,tasks:[],staff:[],appr:[],audit:[],email:''};
+const S={alerts:[],reports:[],bi:null,biDays:30,decs:[],content:[],comps:[],notes:[],meta:[],items:[],exps:[],profit:null,from:'',to:'',leads:[],sorders:[],cases:[],sb:null,me:null,tab:'home',dep:null,deps:[],ov:null,tasks:[],staff:[],appr:[],audit:[],email:''};
 function err(e){const m=String((e&&e.message)||e);if(/rate limit/i.test(m))return 'انتظري قليلاً قبل طلب رمز جديد';if(/invalid|expired/i.test(m))return 'الرمز غير صحيح أو منتهي';if(/permission|row-level|owner_only|forbidden|approval_required|approved_content_locked/i.test(m))return 'ما عندك صلاحية لهذا الإجراء';if(/no_invite/.test(m))return 'ما في دعوة لهذا الإيميل';if(/email_not_confirmed/.test(m))return 'الإيميل غير مؤكَّد';return m||'صار خطأ'}
 const cfg=()=>window.BTP_CHAT&&window.BTP_CHAT.url?window.BTP_CHAT:null;
 function screen(n){const a=$('#app');a.innerHTML='';a.appendChild(n)}
@@ -95,7 +95,9 @@ async function loadAll(){const sb=S.sb;
   q.push(sb.from('leads').select('*').order('created_at',{ascending:false}).limit(300),sb.from('sales_orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('support_cases').select('*').order('created_at',{ascending:false}).limit(300));
   if(S.isOwner){q.push(sb.rpc('corp_overview'));q.push(sb.from('audit_logs').select('*').order('at',{ascending:false}).limit(100));q.push(sb.from('staff_invites').select('*').order('created_at',{ascending:false}).limit(100))}
   q.push(sb.from('content_items').select('*').order('created_at',{ascending:false}).limit(300),sb.from('competitors').select('*').order('name').limit(200),sb.from('research_notes').select('*').order('created_at',{ascending:false}).limit(300),sb.from('decisions').select('*').order('created_at',{ascending:false}).limit(200));
-  const r=await Promise.all(q);const ob=S.isOwner?3:0;S.content=r[10+ob].data||[];S.comps=r[11+ob].data||[];S.notes=r[12+ob].data||[];S.decs=r[13+ob].data||[];
+  if(S.isOwner)q.push(sb.from('reports').select('*').order('created_at',{ascending:false}).limit(100));
+  const r=await Promise.all(q);const ob=S.isOwner?3:0;S.content=r[10+ob].data||[];S.comps=r[11+ob].data||[];S.notes=r[12+ob].data||[];S.decs=r[13+ob].data||[];S.reports=S.isOwner?(r[14+ob].data||[]):[];
+  {const al=await sb.rpc('corp_alerts');S.alerts=al.error?[]:(al.data||[])}
   S.bi=null;if(S.isOwner||S.me.permissions.includes('reports.read')){const to=ymd(0),fr=ymd(-S.biDays+1);const b=await sb.rpc('corp_bi',{p_from:fr,p_to:to});S.bi=b.error?null:b.data}
   S.deps=r[0].data||[];S.tasks=r[1].data||[];S.staff=r[2].data||[];S.appr=r[3].data||[];S.meta=r[4].data||[];S.items=r[5].data||[];S.exps=r[6].data||[];S.leads=r[7].data||[];S.sorders=r[8].data||[];S.cases=r[9].data||[];
   if(S.isOwner){S.ov=r[10].data;S.audit=r[11].data||[];S.inv=r[12].data||[]}
@@ -110,6 +112,7 @@ function shell(){const pend=S.appr.filter(a=>a.status==='pending').length;
   if(S.profit)tabs.push(['fin','المالية']);
   if(S.meta.length)tabs.push(['meta','Meta وانستغرام']);
   if(S.bi)tabs.push(['bi','التحليلات والقرارات']);
+  if(S.isOwner)tabs.push(['reports','التقارير']);
   if(S.isOwner||S.content.length)tabs.push(['content','المحتوى']);
   if(S.isOwner||S.comps.length||S.notes.length)tabs.push(['research','الأبحاث والمنافسون']);
   if(S.isOwner)tabs.push(['audit','سجل التدقيق']);
@@ -122,6 +125,7 @@ function draw(){const m=$('#main');if(!m)return;m.innerHTML='';
   if(S.tab==='audit')return m.append(...viewAudit());
   if(S.tab==='meta')return m.append(...viewMeta());
   if(S.tab==='bi')return m.append(...viewBI());
+  if(S.tab==='reports')return m.append(...viewReports());
   if(S.tab==='content')return m.append(...viewContent());
   if(S.tab==='research')return m.append(...viewResearch());
   if(S.tab==='inv')return m.append(...viewInv());
@@ -129,7 +133,7 @@ function draw(){const m=$('#main');if(!m)return;m.innerHTML='';
   if(S.tab==='leads')return m.append(...viewLeads());
   if(S.tab==='sorders')return m.append(...viewOrders());
   if(S.tab==='cases')return m.append(...viewCases());
-  m.append(...(S.dep?viewDep():viewHome()))}
+  m.append(alertsBox(),...(S.dep?viewDep():viewHome()))}
 function viewHome(){const ov=(S.ov&&S.ov.departments)||[];
   const top=S.ov?h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,'المتجر: '),'طلبات '+S.ov.orders_total+' · بانتظار المراجعة '+S.ov.orders_pending):null;
   const ie=h('input',{type:'email',placeholder:'إيميل الموظفة'}),inm=h('input',{type:'text',placeholder:'الاسم'}),ir=h('select',null,h('option',{value:'employee'},'موظفة'),h('option',{value:'department_manager'},'مديرة قسم')),idp=h('select',null,S.deps.map(d=>h('option',{value:d.id},d.name_ar)));
@@ -276,6 +280,17 @@ function viewBI(){const b=S.bi,canW=S.isOwner||S.me.permissions.includes('report
    h('div',{class:'card'},S.decs.length?S.decs.map(d=>h('div',{class:'row',style:'flex-wrap:wrap'},h('div',{class:'tx'},h('b',null,d.title),h('small',null,DST[d.status]+(d.decided_on?' · '+d.decided_on:'')+(d.options?' · خيارات: '+d.options:'')),d.context?h('small',{style:'display:block;white-space:pre-wrap'},d.context):null,d.chosen?h('small',{style:'display:block'},'القرار: '+d.chosen):null),
      canW?h('select',{onchange:e=>dec(d,e.target.value)},Object.keys(DST).map(k=>h('option',{value:k,selected:k===d.status},DST[k]))):h('span',{class:'pill'},DST[d.status]),
      S.isOwner?h('button',{class:'btn gh sm',onclick:async()=>{if(confirm('حذف؟')&&await mut(S.sb.from('decisions').delete().eq('id',d.id)))refresh()}},'حذف'):null)):h('div',{class:'empty'},'لا قرارات مسجّلة'))]}
+function alertsBox(){if(!S.alerts.length)return h('div',null);
+  return h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,'تنبيهات تحتاج انتباهك'),S.alerts.map(a=>h('div',{class:'row',style:'cursor:pointer',onclick:()=>{if(a.tab&&a.tab!==S.tab){S.tab=a.tab;if(a.tab==='home')S.dep=null;shell()}}},h('div',{class:'tx'},a.text),h('span',{class:'pill '+(a.level==='high'?'high':'')},a.count))))}
+function viewReports(){const kd=h('select',null,h('option',{value:'weekly'},'أسبوعي (آخر 7 أيام)'),h('option',{value:'monthly'},'شهري (آخر 30 يوماً)')),tt=h('input',{type:'text',placeholder:'عنوان التقرير (اختياري)'});
+  const save=async()=>{const k=kd.value,d=k==='weekly'?7:30;const title=tt.value.trim()||((k==='weekly'?'تقرير أسبوعي ':'تقرير شهري ')+ymd(0));const {error}=await S.sb.rpc('corp_save_report',{p_kind:k,p_from:ymd(-d+1),p_to:ymd(0),p_title:title});if(error)return toast(err(error));toast('حُفظت لقطة الأرقام');refresh()};
+  const card=r=>{const bi=(r.metrics||{}).bi||{},pf=(r.metrics||{}).profit||{};const bd=h('textarea',{rows:'5'},r.body||'');bd.value=r.body||'';
+    return h('div',{class:'card',style:'margin-bottom:12px'},h('b',null,r.title),h('small',{style:'display:block'},r.period_from+' → '+r.period_to),
+     h('div',{class:'row'},h('div',{class:'tx'},h('b',null,money(bi.revenue)),h('small',null,'المبيعات')),h('div',{class:'tx'},h('b',null,bi.orders||0),h('small',null,'طلبات')),h('div',{class:'tx'},h('b',null,money(pf.net_profit)),h('small',null,'صافي الربح')),h('div',{class:'tx'},h('b',null,money(pf.expenses)),h('small',null,'مصاريف'))),
+     bd,h('div',{class:'form'},h('button',{class:'btn',onclick:async()=>{if(await mut(S.sb.from('reports').update({body:bd.value.trim()||null}).eq('id',r.id))){toast('حُفظ');refresh()}}},'حفظ التحليل'),h('button',{class:'btn gh sm',onclick:async()=>{if(confirm('حذف التقرير؟')&&await mut(S.sb.from('reports').delete().eq('id',r.id)))refresh()}},'حذف')))};
+  return [h('h2',null,'التقارير التنفيذية'),h('small',null,'اضغطي «حفظ لقطة» لتثبيت أرقام الفترة، ثم اطلبي مني «اكتبي تحليل التقرير» فأضيف التحليل والتوصيات. للمالكة فقط.'),
+   h('div',{class:'card',style:'margin:12px 0'},h('div',{class:'form'},kd,tt,h('button',{class:'btn',onclick:save},'حفظ لقطة'))),
+   S.reports.length?S.reports.map(card):h('div',{class:'card'},h('div',{class:'empty'},'لا تقارير بعد'))]}
 boot();
 </script>
 </body>
