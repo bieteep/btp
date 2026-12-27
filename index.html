@@ -489,6 +489,25 @@ body.editing #bar{display:flex}
 #bar .adTabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
 .adBody{overflow-y:auto;padding:4px 16px 18px;flex:1 1 auto;-webkit-overflow-scrolling:touch}
 #bar.min .adTabs,#bar.min .adBody{display:none}
+.adGroups{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line);flex:0 0 auto;background:var(--card)}
+#bar .adGroups button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;color:var(--ink);border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 2px;min-height:56px;font:500 11px var(--body);letter-spacing:0;cursor:pointer}
+#bar .adGroups button i{font-style:normal;font-size:20px;line-height:1}
+#bar .adGroups button.on{border-bottom-color:var(--pink);background:var(--soft);font-weight:800}
+.adTabs button[hidden]{display:none!important}
+#bar .adTabs{background:var(--bg)}
+.pmTools{display:flex;gap:8px;margin:10px 0}
+.pmTools input{flex:1;min-width:0;border:1px solid var(--line);border-radius:0;padding:11px 12px;font:400 16px var(--body);color:var(--ink);background:#fff}
+.pmTools select{border:1px solid var(--line);border-radius:0;padding:11px 8px;font:500 14px var(--body);color:var(--ink);background:#fff}
+.pmRow{display:grid;grid-template-columns:52px 1fr;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pmRow.off .pmImg,.pmRow.off .pmInfo{opacity:.5}
+.pmImg{width:52px;height:52px;background:var(--soft);overflow:hidden}.pmImg img{width:100%;height:100%;object-fit:cover}
+.pmInfo{min-width:0}.pmInfo b{display:block;font:700 15px var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmInfo small{display:block;opacity:.7;font-size:12px}
+.pmAct{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+#bar .adBody .pmAct button{flex:1 1 0;min-height:40px;padding:8px 6px;font-size:13px}
+#bar .adBody button,#bar .adBody label.adBtn{min-height:42px}
+@media (min-width:700px) and (max-width:899px){#bar{inset:auto auto 0 0;width:min(520px,100%);max-height:72vh;border-inline-end:1px solid var(--ink)}}
+.adPane.on{animation:fadeUp .25s both}
+html{overflow-x:clip}body.editing{overflow-x:clip}
 .adPane{display:none}.adPane.on{display:block}
 .adPane h4{font:500 18px var(--serif);letter-spacing:.06em;margin:16px 0 4px}
 .adHelp{font-size:13px;opacity:.75;line-height:1.7;margin:0 0 12px}
@@ -1396,6 +1415,25 @@ body.editing #bar{display:flex}
 #bar .adTabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
 .adBody{overflow-y:auto;padding:4px 16px 18px;flex:1 1 auto;-webkit-overflow-scrolling:touch}
 #bar.min .adTabs,#bar.min .adBody{display:none}
+.adGroups{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line);flex:0 0 auto;background:var(--card)}
+#bar .adGroups button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;color:var(--ink);border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 2px;min-height:56px;font:500 11px var(--body);letter-spacing:0;cursor:pointer}
+#bar .adGroups button i{font-style:normal;font-size:20px;line-height:1}
+#bar .adGroups button.on{border-bottom-color:var(--pink);background:var(--soft);font-weight:800}
+.adTabs button[hidden]{display:none!important}
+#bar .adTabs{background:var(--bg)}
+.pmTools{display:flex;gap:8px;margin:10px 0}
+.pmTools input{flex:1;min-width:0;border:1px solid var(--line);border-radius:0;padding:11px 12px;font:400 16px var(--body);color:var(--ink);background:#fff}
+.pmTools select{border:1px solid var(--line);border-radius:0;padding:11px 8px;font:500 14px var(--body);color:var(--ink);background:#fff}
+.pmRow{display:grid;grid-template-columns:52px 1fr;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pmRow.off .pmImg,.pmRow.off .pmInfo{opacity:.5}
+.pmImg{width:52px;height:52px;background:var(--soft);overflow:hidden}.pmImg img{width:100%;height:100%;object-fit:cover}
+.pmInfo{min-width:0}.pmInfo b{display:block;font:700 15px var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pmInfo small{display:block;opacity:.7;font-size:12px}
+.pmAct{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+#bar .adBody .pmAct button{flex:1 1 0;min-height:40px;padding:8px 6px;font-size:13px}
+#bar .adBody button,#bar .adBody label.adBtn{min-height:42px}
+@media (min-width:700px) and (max-width:899px){#bar{inset:auto auto 0 0;width:min(520px,100%);max-height:72vh;border-inline-end:1px solid var(--ink)}}
+.adPane.on{animation:fadeUp .25s both}
+html{overflow-x:clip}body.editing{overflow-x:clip}
 .adPane{display:none}.adPane.on{display:block}
 .adPane h4{font:500 18px var(--serif);letter-spacing:.06em;margin:16px 0 4px}
 .adHelp{font-size:13px;opacity:.75;line-height:1.7;margin:0 0 12px}
@@ -1866,22 +1904,25 @@ body.chatOn #wa{display:none!important}
     <button id="pub">حفظ ونشر<\/button>
     <button id="adDone" title="إنهاء التعديل">تم<\/button>
     <button id="adMin" title="طي / فتح" aria-label="طي / فتح">▾<\/button><\/div>
+  <nav class="adGroups" role="tablist" aria-label="الأقسام"><button data-g="p" class="on"><i>🛍<\/i>المنتجات<\/button><button data-g="c"><i>🗂<\/i>الأقسام<\/button><button data-g="o"><i>🏷<\/i>العروض<\/button><button data-g="h"><i>🏠<\/i>الرئيسية<\/button><button data-g="s"><i>⚙️<\/i>الإعدادات<\/button><button data-g="d"><i>💾<\/i>النسخ<\/button><\/nav>
   <nav class="adTabs" role="tablist">
-    <button data-tab="prod" class="on">المنتجات<\/button>
+    <button data-tab="prod" class="on">القائمة<\/button>
     <button data-tab="cats">الأقسام<\/button>
-    <button data-tab="gal">صور العرض<\/button>
-    <button data-tab="chat">الدردشة<\/button>
-    <button data-tab="codes">كودات الخصم<\/button>
+    <button data-tab="gal" hidden>صور العرض<\/button>
+    <button data-tab="chat" hidden>الدردشة (متقدم)<\/button>
+    <button data-tab="codes" hidden>كودات الخصم<\/button>
     <button data-tab="img">الصور<\/button>
-    <button data-tab="price">الأسعار والخصومات<\/button>
-    <button data-tab="store">إعدادات المتجر<\/button>
-    <button data-tab="home">الصفحة الرئيسية<\/button>
-    <button data-tab="data">البيانات<\/button>
+    <button data-tab="price">الأسعار<\/button>
+    <button data-tab="store" hidden>المتجر<\/button>
+    <button data-tab="home" hidden>الصفحة<\/button>
+    <button data-tab="data" hidden>البيانات<\/button>
   <\/nav>
   <div class="adBody">
     <div class="adPane on" data-pane="prod"><h4>المنتجات<\/h4>
       <p class="adHelp">اضغطي على اسم المنتج أو سعره أو وصفه لتعديله مباشرة. تحت كل منتج تظهر أدوات الصنف والألوان والظلال والحذف.<\/p>
       <div class="adBtns"><button id="addP">+ إضافة منتج جديد<\/button><\/div>
+      <div class="pmTools"><input type="search" id="pmQ" placeholder="ابحثي عن منتج" aria-label="بحث"><select id="pmF" aria-label="تصفية"><option value="all">الكل<\/option><option value="on">ظاهر<\/option><option value="off">مخفي<\/option><\/select><\/div>
+      <div id="pmList"><\/div>
       <p class="adNote">الحذف يطلب تأكيداً ويمكن التراجع عنه مباشرة بعده.<\/p><\/div>
     <div class="adPane" data-pane="cats"><h4>الأقسام والتصنيفات<\/h4>
       <p class="adHelp">أنشئي أي قسم جديد ويظهر فوراً في الموقع. لكل قسم: اسم، صورة غلاف، وصف، ترتيب، إظهار/إخفاء، ورابط خاص. حذف القسم لا يحذف منتجاته.<\/p>
@@ -2998,8 +3039,35 @@ renderCart();
 function syncAdmin(){const a=$('#annOn');if(a)a.checked=S.annOn!==false;const h=$('#heroLayout');if(h)h.value=S.hl||'split';
   const d=$('#delFee');if(d)d.value=S.deliveryFee;const c=$('#clickNum');if(c)c.value=S.clickNum;const g=$('#gridCols');if(g)g.value=S.gridCols;
   const i=$('#igUser');if(i)i.value=S.ig||'';const s=$('#splashMsg');if(s)s.value=S.splashText||'';document.documentElement.style.setProperty('--cols',S.gridCols)}
-function setTab(t){document.body.dataset.tab=t;document.querySelectorAll('.adTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-  document.querySelectorAll('.adPane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));const bar=$('#bar');bar.classList.remove('min');document.body.classList.remove('barMin');$('#adMin').textContent='▾'}
+const ADG={prod:'p',img:'p',price:'p',cats:'c',codes:'o',home:'h',gal:'h',store:'s',chat:'s',data:'d'},ADF={p:'prod',c:'cats',o:'codes',h:'home',s:'store',d:'data'};
+function setTab(t){document.body.dataset.tab=t;const g=ADG[t]||'p';let n=0;
+  document.querySelectorAll('.adTabs button').forEach(b=>{const inG=ADG[b.dataset.tab]===g;b.hidden=!inG;if(inG)n++;b.classList.toggle('on',b.dataset.tab===t)});
+  const tb=document.querySelector('.adTabs');if(tb)tb.style.display=n>1?'':'none';
+  document.querySelectorAll('.adGroups button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+  document.querySelectorAll('.adPane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));const bar=$('#bar');bar.classList.remove('min');document.body.classList.remove('barMin');$('#adMin').textContent='▾';
+  if(t==='prod')renderPList()}
+document.querySelectorAll('.adGroups button').forEach(b=>b.onclick=()=>setTab(ADF[b.dataset.g]));
+function pmGo(i){activeCat=null;searchQ='';const si=document.querySelector('#search,#searchInp');if(si)si.value='';render();
+  const c=document.querySelector('.card[data-i="'+i+'"]');if(!c)return;const bar=$('#bar');bar.classList.add('min');document.body.classList.add('barMin');$('#adMin').textContent='▴';
+  c.scrollIntoView({behavior:'smooth',block:'center'});c.style.transition='box-shadow .3s';c.style.boxShadow='0 0 0 4px #ff3fa4';setTimeout(()=>{c.style.boxShadow=''},1800)}
+function renderPList(){const box=$('#pmList');if(!box||!editing)return;box.innerHTML='';
+  const q=(($('#pmQ')||{}).value||'').trim().toLowerCase(),fl=($('#pmF')||{}).value||'all';let n=0;
+  S.products.forEach((p,i)=>{const nm=String(clean(p.n)||'');
+    if(q&&nm.toLowerCase().indexOf(q)<0)return;if(fl==='on'&&p.off)return;if(fl==='off'&&!p.off)return;n++;
+    const r=document.createElement('div');r.className='pmRow'+(p.off?' off':'');
+    const im=document.createElement('div');im.className='pmImg';if(p.imgs&&p.imgs.length){const x=document.createElement('img');x.alt='';x.src=p.imgs[0].u;im.appendChild(x)}
+    const inf=document.createElement('div');inf.className='pmInfo';const b=document.createElement('b');b.textContent=nm||'بدون اسم';
+    const sm=document.createElement('small');sm.textContent=(p.p||'0')+' د.أ · '+(p.cat||'')+(p.off?' · مخفي عن الزبائن':'');inf.appendChild(b);inf.appendChild(sm);
+    const ac=document.createElement('div');ac.className='pmAct';
+    const mk=(t,ti,fn,cls)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.title=ti;x.setAttribute('aria-label',ti);if(cls)x.className=cls;x.onclick=fn;ac.appendChild(x)};
+    mk('تعديل','تعديل المنتج',()=>pmGo(i));
+    mk(p.off?'إظهار':'إخفاء',p.off?'إظهار للزبائن':'إخفاء عن الزبائن',()=>{p.off=p.off?0:1;save();render();toast(p.off?'تم إخفاء المنتج عن الزبائن':'المنتج صار ظاهر للزبائن')},'ghost');
+    mk('نسخ','تكرار المنتج',()=>{const c=JSON.parse(JSON.stringify(p));c.n=p.n+' (نسخة)';c.off=1;S.products.splice(i+1,0,c);save();render();toast('تم نسخ المنتج (النسخة مخفية لحد ما تجهزيها)')},'ghost');
+    mk('حذف','حذف المنتج',()=>{ask('هل تريدين حذف المنتج «'+nm+'»؟','نعم، احذفي',true).then(ok=>{if(!ok)return;const idx=S.products.indexOf(p);if(idx<0)return;S.products.splice(idx,1);save();render();toast('تم حذف المنتج',()=>{S.products.splice(idx,0,p);save();render()})})},'danger');
+    r.appendChild(im);r.appendChild(inf);r.appendChild(ac);box.appendChild(r)});
+  if(!n){const e=document.createElement('p');e.className='adNote';e.textContent='لا توجد منتجات مطابقة';box.appendChild(e)}}
+{const _r0=render;render=function(){const r=_r0.apply(this,arguments);try{renderPList()}catch(e){}return r}}
+{const q=$('#pmQ'),f=$('#pmF');if(q)q.oninput=renderPList;if(f)f.onchange=renderPList}
 document.querySelectorAll('.adTabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 $('#adMin').onclick=()=>{const bar=$('#bar'),m=bar.classList.toggle('min');document.body.classList.toggle('barMin',m);$('#adMin').textContent=m?'▴':'▾'};
 $('#adDone').onclick=()=>$('#fab').click();
@@ -3009,7 +3077,7 @@ $('#heroLayout').onchange=e=>{S.hl=e.target.value;save();renderHero();toast('ت�
 ['delFee','clickNum','igUser','splashMsg','gridCols'].forEach(id=>{const el=$('#'+id);if(el)el.addEventListener('change',()=>{renderFooterInfo();toast('تم حفظ التغيير')})});
 const _ck=$('#clickOn');if(_ck)_ck.addEventListener('change',()=>{renderFooterInfo();toast(S.clickOn===false?'تم إيقاف الدفع عبر Click':'تم تفعيل الدفع عبر Click')});
 const _numBtn=$('#num');if(_numBtn){const old=_numBtn.onclick;_numBtn.onclick=function(){const before=S.wa;old.call(this);if(S.wa!==before){renderFooterInfo();toast('تم حفظ رقم واتساب')}}}
-document.body.dataset.tab='prod';syncAdmin();
+document.body.dataset.tab='prod';syncAdmin();setTab('prod');
 // scroll reveal for brand section
 (function(){const els=document.querySelectorAll('.reveal');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('inview'));return}
   const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inview');o.unobserve(e.target)}}),{threshold:.2});els.forEach(e=>o.observe(e))})();
@@ -3086,22 +3154,25 @@ if(sessionStorage.getItem('btp_edit')==='1'){sessionStorage.removeItem('btp_edit
     <button id="pub">حفظ ونشر</button>
     <button id="adDone" title="إنهاء التعديل">تم</button>
     <button id="adMin" title="طي / فتح" aria-label="طي / فتح">▾</button></div>
+  <nav class="adGroups" role="tablist" aria-label="الأقسام"><button data-g="p" class="on"><i>🛍</i>المنتجات</button><button data-g="c"><i>🗂</i>الأقسام</button><button data-g="o"><i>🏷</i>العروض</button><button data-g="h"><i>🏠</i>الرئيسية</button><button data-g="s"><i>⚙️</i>الإعدادات</button><button data-g="d"><i>💾</i>النسخ</button></nav>
   <nav class="adTabs" role="tablist">
-    <button data-tab="prod" class="on">المنتجات</button>
+    <button data-tab="prod" class="on">القائمة</button>
     <button data-tab="cats">الأقسام</button>
-    <button data-tab="gal">صور العرض</button>
-    <button data-tab="chat">الدردشة</button>
-    <button data-tab="codes">كودات الخصم</button>
+    <button data-tab="gal" hidden>صور العرض</button>
+    <button data-tab="chat" hidden>الدردشة (متقدم)</button>
+    <button data-tab="codes" hidden>كودات الخصم</button>
     <button data-tab="img">الصور</button>
-    <button data-tab="price">الأسعار والخصومات</button>
-    <button data-tab="store">إعدادات المتجر</button>
-    <button data-tab="home">الصفحة الرئيسية</button>
-    <button data-tab="data">البيانات</button>
+    <button data-tab="price">الأسعار</button>
+    <button data-tab="store" hidden>المتجر</button>
+    <button data-tab="home" hidden>الصفحة</button>
+    <button data-tab="data" hidden>البيانات</button>
   </nav>
   <div class="adBody">
     <div class="adPane on" data-pane="prod"><h4>المنتجات</h4>
       <p class="adHelp">اضغطي على اسم المنتج أو سعره أو وصفه لتعديله مباشرة. تحت كل منتج تظهر أدوات الصنف والألوان والظلال والحذف.</p>
       <div class="adBtns"><button id="addP">+ إضافة منتج جديد</button></div>
+      <div class="pmTools"><input type="search" id="pmQ" placeholder="ابحثي عن منتج" aria-label="بحث"><select id="pmF" aria-label="تصفية"><option value="all">الكل</option><option value="on">ظاهر</option><option value="off">مخفي</option></select></div>
+      <div id="pmList"></div>
       <p class="adNote">الحذف يطلب تأكيداً ويمكن التراجع عنه مباشرة بعده.</p></div>
     <div class="adPane" data-pane="cats"><h4>الأقسام والتصنيفات</h4>
       <p class="adHelp">أنشئي أي قسم جديد ويظهر فوراً في الموقع. لكل قسم: اسم، صورة غلاف، وصف، ترتيب، إظهار/إخفاء، ورابط خاص. حذف القسم لا يحذف منتجاته.</p>
@@ -4218,8 +4289,35 @@ renderCart();
 function syncAdmin(){const a=$('#annOn');if(a)a.checked=S.annOn!==false;const h=$('#heroLayout');if(h)h.value=S.hl||'split';
   const d=$('#delFee');if(d)d.value=S.deliveryFee;const c=$('#clickNum');if(c)c.value=S.clickNum;const g=$('#gridCols');if(g)g.value=S.gridCols;
   const i=$('#igUser');if(i)i.value=S.ig||'';const s=$('#splashMsg');if(s)s.value=S.splashText||'';document.documentElement.style.setProperty('--cols',S.gridCols)}
-function setTab(t){document.body.dataset.tab=t;document.querySelectorAll('.adTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-  document.querySelectorAll('.adPane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));const bar=$('#bar');bar.classList.remove('min');document.body.classList.remove('barMin');$('#adMin').textContent='▾'}
+const ADG={prod:'p',img:'p',price:'p',cats:'c',codes:'o',home:'h',gal:'h',store:'s',chat:'s',data:'d'},ADF={p:'prod',c:'cats',o:'codes',h:'home',s:'store',d:'data'};
+function setTab(t){document.body.dataset.tab=t;const g=ADG[t]||'p';let n=0;
+  document.querySelectorAll('.adTabs button').forEach(b=>{const inG=ADG[b.dataset.tab]===g;b.hidden=!inG;if(inG)n++;b.classList.toggle('on',b.dataset.tab===t)});
+  const tb=document.querySelector('.adTabs');if(tb)tb.style.display=n>1?'':'none';
+  document.querySelectorAll('.adGroups button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+  document.querySelectorAll('.adPane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));const bar=$('#bar');bar.classList.remove('min');document.body.classList.remove('barMin');$('#adMin').textContent='▾';
+  if(t==='prod')renderPList()}
+document.querySelectorAll('.adGroups button').forEach(b=>b.onclick=()=>setTab(ADF[b.dataset.g]));
+function pmGo(i){activeCat=null;searchQ='';const si=document.querySelector('#search,#searchInp');if(si)si.value='';render();
+  const c=document.querySelector('.card[data-i="'+i+'"]');if(!c)return;const bar=$('#bar');bar.classList.add('min');document.body.classList.add('barMin');$('#adMin').textContent='▴';
+  c.scrollIntoView({behavior:'smooth',block:'center'});c.style.transition='box-shadow .3s';c.style.boxShadow='0 0 0 4px #ff3fa4';setTimeout(()=>{c.style.boxShadow=''},1800)}
+function renderPList(){const box=$('#pmList');if(!box||!editing)return;box.innerHTML='';
+  const q=(($('#pmQ')||{}).value||'').trim().toLowerCase(),fl=($('#pmF')||{}).value||'all';let n=0;
+  S.products.forEach((p,i)=>{const nm=String(clean(p.n)||'');
+    if(q&&nm.toLowerCase().indexOf(q)<0)return;if(fl==='on'&&p.off)return;if(fl==='off'&&!p.off)return;n++;
+    const r=document.createElement('div');r.className='pmRow'+(p.off?' off':'');
+    const im=document.createElement('div');im.className='pmImg';if(p.imgs&&p.imgs.length){const x=document.createElement('img');x.alt='';x.src=p.imgs[0].u;im.appendChild(x)}
+    const inf=document.createElement('div');inf.className='pmInfo';const b=document.createElement('b');b.textContent=nm||'بدون اسم';
+    const sm=document.createElement('small');sm.textContent=(p.p||'0')+' د.أ · '+(p.cat||'')+(p.off?' · مخفي عن الزبائن':'');inf.appendChild(b);inf.appendChild(sm);
+    const ac=document.createElement('div');ac.className='pmAct';
+    const mk=(t,ti,fn,cls)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.title=ti;x.setAttribute('aria-label',ti);if(cls)x.className=cls;x.onclick=fn;ac.appendChild(x)};
+    mk('تعديل','تعديل المنتج',()=>pmGo(i));
+    mk(p.off?'إظهار':'إخفاء',p.off?'إظهار للزبائن':'إخفاء عن الزبائن',()=>{p.off=p.off?0:1;save();render();toast(p.off?'تم إخفاء المنتج عن الزبائن':'المنتج صار ظاهر للزبائن')},'ghost');
+    mk('نسخ','تكرار المنتج',()=>{const c=JSON.parse(JSON.stringify(p));c.n=p.n+' (نسخة)';c.off=1;S.products.splice(i+1,0,c);save();render();toast('تم نسخ المنتج (النسخة مخفية لحد ما تجهزيها)')},'ghost');
+    mk('حذف','حذف المنتج',()=>{ask('هل تريدين حذف المنتج «'+nm+'»؟','نعم، احذفي',true).then(ok=>{if(!ok)return;const idx=S.products.indexOf(p);if(idx<0)return;S.products.splice(idx,1);save();render();toast('تم حذف المنتج',()=>{S.products.splice(idx,0,p);save();render()})})},'danger');
+    r.appendChild(im);r.appendChild(inf);r.appendChild(ac);box.appendChild(r)});
+  if(!n){const e=document.createElement('p');e.className='adNote';e.textContent='لا توجد منتجات مطابقة';box.appendChild(e)}}
+{const _r0=render;render=function(){const r=_r0.apply(this,arguments);try{renderPList()}catch(e){}return r}}
+{const q=$('#pmQ'),f=$('#pmF');if(q)q.oninput=renderPList;if(f)f.onchange=renderPList}
 document.querySelectorAll('.adTabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 $('#adMin').onclick=()=>{const bar=$('#bar'),m=bar.classList.toggle('min');document.body.classList.toggle('barMin',m);$('#adMin').textContent=m?'▴':'▾'};
 $('#adDone').onclick=()=>$('#fab').click();
@@ -4229,7 +4327,7 @@ $('#heroLayout').onchange=e=>{S.hl=e.target.value;save();renderHero();toast('ت�
 ['delFee','clickNum','igUser','splashMsg','gridCols'].forEach(id=>{const el=$('#'+id);if(el)el.addEventListener('change',()=>{renderFooterInfo();toast('تم حفظ التغيير')})});
 const _ck=$('#clickOn');if(_ck)_ck.addEventListener('change',()=>{renderFooterInfo();toast(S.clickOn===false?'تم إيقاف الدفع عبر Click':'تم تفعيل الدفع عبر Click')});
 const _numBtn=$('#num');if(_numBtn){const old=_numBtn.onclick;_numBtn.onclick=function(){const before=S.wa;old.call(this);if(S.wa!==before){renderFooterInfo();toast('تم حفظ رقم واتساب')}}}
-document.body.dataset.tab='prod';syncAdmin();
+document.body.dataset.tab='prod';syncAdmin();setTab('prod');
 // scroll reveal for brand section
 (function(){const els=document.querySelectorAll('.reveal');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('inview'));return}
   const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inview');o.unobserve(e.target)}}),{threshold:.2});els.forEach(e=>o.observe(e))})();
