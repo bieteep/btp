@@ -20,6 +20,13 @@
 <meta name="twitter:title" content="BTP — Just Glow ✨">
 <meta name="twitter:description" content="متجر مكياج أونلاين: Lip gloss • Blusher • Lip liner • Snap-on lip case. ألوان مرحة وتوصيل لحد بابك 💗">
 <meta name="twitter:image" content="https://bieteep.github.io/btp/og.png">
+<!-- Meta Pixel (replace YOUR_META_PIXEL_ID with the real numeric ID; stays inactive until then) -->
+<script>
+(function(){var PID='YOUR_META_PIXEL_ID';window.BTP_PIXEL_ID=PID;
+if(!/^[0-9]{10,20}$/.test(PID)||location.hostname!=='bieteep.github.io')return;
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init',PID);fbq('track','PageView')})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;800&family=Fredoka:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--pink:#ff3fa4;--soft:#ffe3f1;--bg:#fff4f9;--plum:#2b0a20;--ink:#3a1230;--card:#fff;--line:#ffe3f1;--cols:4;
@@ -946,6 +953,13 @@ body.chatOn #wa{display:none!important}
 <meta name="twitter:title" content="BTP — Just Glow ✨">
 <meta name="twitter:description" content="متجر مكياج أونلاين: Lip gloss • Blusher • Lip liner • Snap-on lip case. ألوان مرحة وتوصيل لحد بابك 💗">
 <meta name="twitter:image" content="https://bieteep.github.io/btp/og.png">
+<!-- Meta Pixel (replace YOUR_META_PIXEL_ID with the real numeric ID; stays inactive until then) -->
+<script>
+(function(){var PID='YOUR_META_PIXEL_ID';window.BTP_PIXEL_ID=PID;
+if(!/^[0-9]{10,20}$/.test(PID)||location.hostname!=='bieteep.github.io')return;
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init',PID);fbq('track','PageView')})();
+<\/script>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;800&family=Fredoka:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--pink:#ff3fa4;--soft:#ffe3f1;--bg:#fff4f9;--plum:#2b0a20;--ink:#3a1230;--card:#fff;--line:#ffe3f1;--cols:4;
@@ -2713,6 +2727,10 @@ function applyClickOpt(){const on=S.clickOn!==false;const o=$('#clickOpt');if(o)
 const clickOnEl=$('#clickOn');if(clickOnEl)clickOnEl.onchange=()=>{S.clickOn=clickOnEl.checked;save();applyClickOpt();renderCart()};
 applyClickOpt();
 const saveCart=()=>{try{localStorage.setItem('btp_cart',JSON.stringify(cart))}catch(e){}renderCart()};
+let _btpLastIC='',_btpLastLead=0;
+function btpTrack(ev,data){try{if(typeof editing!=='undefined'&&editing)return;if(typeof fbq!=='function')return;fbq('track',ev,data||{})}catch(e){}}
+function btpCartData(){const it=cart.map(x=>({id:String(x.n),quantity:x.qty,item_price:+x.p||0}));return{content_type:'product',contents:it,content_ids:it.map(x=>x.id),num_items:cart.reduce((a,x)=>a+x.qty,0),value:+cart.reduce((a,x)=>a+(+x.p||0)*x.qty,0).toFixed(2),currency:'JOD'}}
+function btpLead(ch){const t=Date.now();if(t-_btpLastLead<4000)return;_btpLastLead=t;btpTrack('Lead',Object.assign(btpCartData(),{content_name:'Order via '+ch,content_category:ch}))}
 function addToCart(p,colorIdx,qty,shade){
   qty=qty||1;
   // shade validation: every pick must be one of this product's shades; required => complete selection
@@ -2727,6 +2745,7 @@ function addToCart(p,colorIdx,qty,shade){
   const ex=cart.find(x=>x.n===p.n&&x.color===colorIdx&&(x.shade||'')===shade);
   if(ex)ex.qty+=qty;else cart.push({n:p.n,p:+p.p||0,color:colorIdx,cname:p.nc?'':cname,nc:!!p.nc,img,qty,shade,shades});
   saveCart();toast('تمت الإضافة إلى السلة');
+  btpTrack('AddToCart',{content_type:'product',content_ids:[String(p.n)],content_name:String(p.n),contents:[{id:String(p.n),quantity:qty,item_price:+p.p||0}],value:+((+p.p||0)*qty).toFixed(2),currency:'JOD'});
   return true;
 }
 // re-check cart lines against current product config (server-side-style validation before sending)
@@ -2832,6 +2851,7 @@ function pdpRenderPrice(){const p=pdpProduct();if(!p)return;
   else{oldEl.style.display='none';badgeEl.style.display='none';if(ribbonEl)ribbonEl.style.display='none';if(pctInp&&document.activeElement!==pctInp)pctInp.value=''}
   const opInp=$('#pdpOpInp');if(opInp)opInp.value=p.op||''}
 function openPDP(i){const p=S.products[i];if(!p)return;
+  btpTrack('ViewContent',{content_type:'product',content_ids:[String(p.n)],content_name:String(p.n),value:+p.p||0,currency:'JOD'});
   pdpIndex=i;pdpCur=0;pdpQty=1;pdpShade=[];drawPdpShade();
   $('#pdp').dataset.i=i;
   $('#pdp [data-f=n]').textContent=p.n;
@@ -3011,6 +3031,7 @@ $('#sendCart').onclick=e=>{
     toast('كمّلي بيانات الطلب (الاسم، التلفون، الموقع، الشارع) 📝');
     const el=$('#'+miss);if(el)el.focus();
     return}
+  btpLead('WhatsApp');
   updateSendHref()};
 $('#sendIG').onclick=e=>{
   e.preventDefault();
@@ -3021,6 +3042,7 @@ $('#sendIG').onclick=e=>{
     toast('كمّلي بيانات الطلب (الاسم، التلفون، الموقع، الشارع) 📝');
     const el=$('#'+miss);if(el)el.focus();
     return}
+  btpLead('Instagram');
   const text=orderLines();
   const igUrl='https://ig.me/m/'+S.ig;
   const goIG=()=>{window.location.href=igUrl};
@@ -3030,7 +3052,7 @@ $('#sendIG').onclick=e=>{
       .catch(()=>{alert('افتحي انستجرام وابعتي تفاصيل طلبك يدوياً');goIG()})
   }else{alert('افتحي انستجرام وابعتي تفاصيل طلبك يدوياً');goIG()}
 };
-$('#cartBtn').onclick=()=>{renderCart();$('#cartModal').classList.add('show')};
+$('#cartBtn').onclick=()=>{if(cart.length){const d=btpCartData(),sig=JSON.stringify(d.contents);if(sig!==_btpLastIC){_btpLastIC=sig;btpTrack('InitiateCheckout',d)}}renderCart();$('#cartModal').classList.add('show')};
 $('#closeCart').onclick=()=>$('#cartModal').classList.remove('show');
 $('#cartModal').onclick=e=>{if(e.target.id==='cartModal')$('#cartModal').classList.remove('show')};
 renderCart();
@@ -3963,6 +3985,10 @@ function applyClickOpt(){const on=S.clickOn!==false;const o=$('#clickOpt');if(o)
 const clickOnEl=$('#clickOn');if(clickOnEl)clickOnEl.onchange=()=>{S.clickOn=clickOnEl.checked;save();applyClickOpt();renderCart()};
 applyClickOpt();
 const saveCart=()=>{try{localStorage.setItem('btp_cart',JSON.stringify(cart))}catch(e){}renderCart()};
+let _btpLastIC='',_btpLastLead=0;
+function btpTrack(ev,data){try{if(typeof editing!=='undefined'&&editing)return;if(typeof fbq!=='function')return;fbq('track',ev,data||{})}catch(e){}}
+function btpCartData(){const it=cart.map(x=>({id:String(x.n),quantity:x.qty,item_price:+x.p||0}));return{content_type:'product',contents:it,content_ids:it.map(x=>x.id),num_items:cart.reduce((a,x)=>a+x.qty,0),value:+cart.reduce((a,x)=>a+(+x.p||0)*x.qty,0).toFixed(2),currency:'JOD'}}
+function btpLead(ch){const t=Date.now();if(t-_btpLastLead<4000)return;_btpLastLead=t;btpTrack('Lead',Object.assign(btpCartData(),{content_name:'Order via '+ch,content_category:ch}))}
 function addToCart(p,colorIdx,qty,shade){
   qty=qty||1;
   // shade validation: every pick must be one of this product's shades; required => complete selection
@@ -3977,6 +4003,7 @@ function addToCart(p,colorIdx,qty,shade){
   const ex=cart.find(x=>x.n===p.n&&x.color===colorIdx&&(x.shade||'')===shade);
   if(ex)ex.qty+=qty;else cart.push({n:p.n,p:+p.p||0,color:colorIdx,cname:p.nc?'':cname,nc:!!p.nc,img,qty,shade,shades});
   saveCart();toast('تمت الإضافة إلى السلة');
+  btpTrack('AddToCart',{content_type:'product',content_ids:[String(p.n)],content_name:String(p.n),contents:[{id:String(p.n),quantity:qty,item_price:+p.p||0}],value:+((+p.p||0)*qty).toFixed(2),currency:'JOD'});
   return true;
 }
 // re-check cart lines against current product config (server-side-style validation before sending)
@@ -4082,6 +4109,7 @@ function pdpRenderPrice(){const p=pdpProduct();if(!p)return;
   else{oldEl.style.display='none';badgeEl.style.display='none';if(ribbonEl)ribbonEl.style.display='none';if(pctInp&&document.activeElement!==pctInp)pctInp.value=''}
   const opInp=$('#pdpOpInp');if(opInp)opInp.value=p.op||''}
 function openPDP(i){const p=S.products[i];if(!p)return;
+  btpTrack('ViewContent',{content_type:'product',content_ids:[String(p.n)],content_name:String(p.n),value:+p.p||0,currency:'JOD'});
   pdpIndex=i;pdpCur=0;pdpQty=1;pdpShade=[];drawPdpShade();
   $('#pdp').dataset.i=i;
   $('#pdp [data-f=n]').textContent=p.n;
@@ -4261,6 +4289,7 @@ $('#sendCart').onclick=e=>{
     toast('كمّلي بيانات الطلب (الاسم، التلفون، الموقع، الشارع) 📝');
     const el=$('#'+miss);if(el)el.focus();
     return}
+  btpLead('WhatsApp');
   updateSendHref()};
 $('#sendIG').onclick=e=>{
   e.preventDefault();
@@ -4271,6 +4300,7 @@ $('#sendIG').onclick=e=>{
     toast('كمّلي بيانات الطلب (الاسم، التلفون، الموقع، الشارع) 📝');
     const el=$('#'+miss);if(el)el.focus();
     return}
+  btpLead('Instagram');
   const text=orderLines();
   const igUrl='https://ig.me/m/'+S.ig;
   const goIG=()=>{window.location.href=igUrl};
@@ -4280,7 +4310,7 @@ $('#sendIG').onclick=e=>{
       .catch(()=>{alert('افتحي انستجرام وابعتي تفاصيل طلبك يدوياً');goIG()})
   }else{alert('افتحي انستجرام وابعتي تفاصيل طلبك يدوياً');goIG()}
 };
-$('#cartBtn').onclick=()=>{renderCart();$('#cartModal').classList.add('show')};
+$('#cartBtn').onclick=()=>{if(cart.length){const d=btpCartData(),sig=JSON.stringify(d.contents);if(sig!==_btpLastIC){_btpLastIC=sig;btpTrack('InitiateCheckout',d)}}renderCart();$('#cartModal').classList.add('show')};
 $('#closeCart').onclick=()=>$('#cartModal').classList.remove('show');
 $('#cartModal').onclick=e=>{if(e.target.id==='cartModal')$('#cartModal').classList.remove('show')};
 renderCart();
